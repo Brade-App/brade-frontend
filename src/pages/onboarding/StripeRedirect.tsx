@@ -3,16 +3,25 @@ import { useLocation } from "react-router-dom";
 import axios from "axios";
 import LoadingPage from "../../components/LoadingPage";
 
-const StripeRedirect = () => {
+interface StripeResponse {
+  success: boolean;
+  error?: string;
+}
+
+interface PostMessage {
+  type: string;
+}
+
+const StripeRedirect: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const handleRedirect = async () => {
+    const handleRedirect = async (): Promise<void> => {
       const urlParams = new URLSearchParams(location.search);
-      const code = urlParams.get("code");
+      const code: string | null = urlParams.get("code");
       if (code) {
         try {
-          const response = await axios.post(
+          const response = await axios.post<StripeResponse>(
             "/api/stripe/record-stripe-transactions",
             {
               id: localStorage.getItem("id"),
@@ -20,7 +29,8 @@ const StripeRedirect = () => {
             }
           );
           if (window.opener && window.opener.postMessage) {
-            window.opener.postMessage({ type: "STRIPE_CONNECT_SUCCESS" }, "*");
+            const message: PostMessage = { type: "STRIPE_CONNECT_SUCCESS" };
+            window.opener.postMessage(message, "*");
           } else {
             console.log(
               "Stripe connection successful, but unable to communicate with opener."
@@ -29,7 +39,8 @@ const StripeRedirect = () => {
         } catch (error) {
           console.error("Error handling Stripe redirect:", error);
           if (window.opener && window.opener.postMessage) {
-            window.opener.postMessage({ type: "STRIPE_CONNECT_ERROR" }, "*");
+            const message: PostMessage = { type: "STRIPE_CONNECT_ERROR" };
+            window.opener.postMessage(message, "*");
           } else {
             console.log(
               "Stripe connection failed, and unable to communicate with opener."
@@ -38,7 +49,8 @@ const StripeRedirect = () => {
         }
       } else {
         if (window.opener && window.opener.postMessage) {
-          window.opener.postMessage({ type: "STRIPE_CONNECT_ERROR" }, "*");
+          const message: PostMessage = { type: "STRIPE_CONNECT_ERROR" };
+          window.opener.postMessage(message, "*");
         } else {
           console.log(
             "No code received, and unable to communicate with opener."

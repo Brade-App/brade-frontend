@@ -1,22 +1,29 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import FormInput from "../../components/FormInput";
+import FormInput from "../../components/form/FormInput.tsx";
 import axios from "axios";
 
-const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+interface LoginResponse {
+  id: string;
+  access_token: string;
+  refresh_token: string;
+  error?: string;
+}
+
+const Login: React.FC = () => {
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
     try {
-      const response = await axios.post("/api/signin_user", {
+      const response = await axios.post<LoginResponse>("/api/signin_user", {
         email,
         password,
       });
@@ -29,11 +36,12 @@ const Login = () => {
       } else {
         setError(response.data.error || "Invalid email or password");
       }
-    } catch (error) {
-      console.error("Error logging in:", error);
-      setError(
-        error.response?.data?.error || "An error occurred during sign up"
-      );
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        setError(error.response?.data?.error || "An error occurred during sign up");
+      } else {
+        setError("An unexpected error occurred");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -79,7 +87,7 @@ const Login = () => {
             type="email"
             id="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(value) => setEmail(value as string)}
             required
             hint="name@email.com"
           />
@@ -88,7 +96,7 @@ const Login = () => {
             type="password"
             id="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(value) => setPassword(value as string)}
             required
             hint="7-16 characters"
           />

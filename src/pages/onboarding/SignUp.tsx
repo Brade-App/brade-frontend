@@ -1,32 +1,34 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import FormInput from "../../components/FormInput";
-import SplashPage from "../../components/SplashPage";
+import FormInput from "../../components/form/FormInput.tsx";
+import SplashPage from "../../components/SplashPage.jsx";
 
-const SignUp = () => {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+interface PasswordRequirements {
+  length: boolean;
+  uppercase: boolean;
+  lowercase: boolean;
+  number: boolean;
+}
+
+const SignUp: React.FC = () => {
+  const [fullName, setFullName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const navigate = useNavigate();
 
-  // New state for password requirements
-  const [passwordRequirements, setPasswordRequirements] = useState({
+  const [passwordRequirements, setPasswordRequirements] = useState<PasswordRequirements>({
     length: false,
     uppercase: false,
     lowercase: false,
     number: false,
   });
+  const [hasStartedTyping, setHasStartedTyping] = useState<boolean>(false);
 
-  // New state to track if user has started typing
-  const [hasStartedTyping, setHasStartedTyping] = useState(false);
-
-  // Check password requirements
   useEffect(() => {
-    // Simulate loading time (remove this in production)
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 2000);
@@ -43,7 +45,7 @@ const SignUp = () => {
     });
   }, [password]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -88,7 +90,7 @@ const SignUp = () => {
       localStorage.setItem("fullName", fullName);
       localStorage.setItem("email", email);
       navigate("/otp-confirmation", { state: { email } });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error signing up:", error);
       setError(
         error.response?.data?.error ||
@@ -97,11 +99,10 @@ const SignUp = () => {
     }
   };
 
-  const handleContinue = () => {
-    navigate("/next-step");
-  };
-
-  const RequirementBox = ({ met, text }) => (
+  const RequirementBox: React.FC<{ met: boolean; text: string }> = ({
+    met,
+    text,
+  }) => (
     <div
       style={{
         display: "inline-block",
@@ -169,7 +170,7 @@ const SignUp = () => {
             type="text"
             id="fullName"
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={(value) => setFullName(value as string)}
             required
             hint="e.g John Doe"
           />
@@ -178,7 +179,7 @@ const SignUp = () => {
             type="email"
             id="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(value) => setEmail(value as string)} 
             required
             hint="name@email.com"
           />
@@ -187,8 +188,8 @@ const SignUp = () => {
             type="password"
             id="password"
             value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
+            onChange={(value) => {
+              setPassword(value as string);
               setHasStartedTyping(true);
             }}
             required
@@ -199,7 +200,7 @@ const SignUp = () => {
             type="password"
             id="confirmPassword"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={(value) => setConfirmPassword(value as string)}
             required
             hint="Enter Password Again"
           />
@@ -231,30 +232,29 @@ const SignUp = () => {
               />
             </div>
           </div>
+          <div style={{ width: "100%", marginTop: "20px" }}>
+            <button
+              type="submit"
+              style={{
+                width: "100%",
+                height: "52px",
+                backgroundColor: "#f564a9",
+                color: "white",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontSize: "16px",
+                fontFamily: "Inter, sans-serif",
+                fontWeight: 500,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              Continue
+            </button>
+          </div>
         </form>
-        <div style={{ width: "100%", marginTop: "20px" }}>
-          <button
-            type="submit"
-            onClick={handleSubmit}
-            style={{
-              width: "100%",
-              height: "52px",
-              backgroundColor: "#f564a9",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontSize: "16px",
-              fontFamily: "Inter, sans-serif",
-              fontWeight: 500,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            Continue
-          </button>
-        </div>
         <p style={{ marginTop: "20px", textAlign: "center" }}>
           <span
             style={{

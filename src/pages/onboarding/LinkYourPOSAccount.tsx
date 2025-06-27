@@ -1,27 +1,52 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const LinkYourPOSAccount = ({
+interface LinkYourPOSAccountProps {
+  selectedPOS: string;
+  posQueue: string[];
+  selectedBank?: string;
+  onComplete: () => void;
+}
+
+interface OnboardingState {
+  posQueue: string[];
+  selectedPOS: string;
+  selectedBank?: string;
+  currentStep: string;
+}
+
+interface MessageEvent {
+  data: {
+    type: string;
+  };
+}
+
+interface GoCardlessResponse {
+  requisition: {
+    id: string;
+    link: string;
+  };
+}
+
+const LinkYourPOSAccount: React.FC<LinkYourPOSAccountProps> = ({
   selectedPOS,
   posQueue,
   selectedBank,
   onComplete,
 }) => {
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const saveOnboardingState = () => {
-    localStorage.setItem(
-      "onboarding_state",
-      JSON.stringify({
-        posQueue,
-        selectedPOS,
-        selectedBank,
-        currentStep: `${selectedPOS}_connect`,
-      })
-    );
+  const saveOnboardingState = (): void => {
+    const state: OnboardingState = {
+      posQueue,
+      selectedPOS,
+      selectedBank,
+      currentStep: `${selectedPOS}_connect`,
+    };
+    localStorage.setItem("onboarding_state", JSON.stringify(state));
   };
 
-  const openAuthWindow = (url) => {
+  const openAuthWindow = (url: string): void => {
     const width = 600;
     const height = 600;
     const left = window.screen.width / 2 - width / 2;
@@ -33,7 +58,7 @@ const LinkYourPOSAccount = ({
     );
   };
 
-  const handleConnect = () => {
+  const handleConnect = async (): Promise<void> => {
     setError(null);
     saveOnboardingState();
 
@@ -62,25 +87,24 @@ const LinkYourPOSAccount = ({
         authUrl = sumUpAuthUrl.toString();
         break;
       case "gocardless":
-        // For GoCardless, we need to make an API call first
-        axios
-          .post("/api/gocardless/build-a-link", {
-            user_id: localStorage.getItem("id"),
+        try {
+          const userId: string | null = localStorage.getItem("id");
+          const response = await axios.post("/api/gocardless/build-a-link", {
+            user_id: userId,
             institution_id: selectedBank,
             redirect: `${window.location.origin}/gocardless-redirect`,
-          })
-          .then((response) => {
-            localStorage.setItem(
-              "requisistion_id",
-              response.data.requisition.id
-            );
-            openAuthWindow(response.data.requisition.link);
-          })
-          .catch((error) => {
-            console.error("Error connecting to GoCardless:", error);
-            setError("Failed to connect to GoCardless. Please try again.");
           });
-        return;
+          localStorage.setItem(
+            "requisistion_id",
+            response.data.requisition.id
+          );
+          authUrl = response.data.requisition.link;
+        } catch (error) {
+          console.error("Error connecting to GoCardless:", error);
+          setError("Failed to connect to GoCardless. Please try again.");
+          return;
+        }
+        break;
       default:
         setError("Unknown POS selected. Please try again.");
         return;
@@ -92,12 +116,16 @@ const LinkYourPOSAccount = ({
   };
 
   useEffect(() => {
-    const handleMessage = (event) => {
+    const handleMessage = (event: MessageEvent): void => {
+      console.log("Received message:", event.data);
       if (event.data && event.data.type) {
+        console.log("Message type:", event.data.type);
         if (event.data.type.includes("_CONNECT_SUCCESS")) {
+          console.log("Connection successful, calling onComplete");
           onComplete();
         } else if (event.data.type.includes("_CONNECT_ERROR")) {
-          setError(`Failed to connect. Please try again.`);
+          console.log("Connection failed, setting error");
+          setError("Failed to connect. Please try again.");
         }
       }
     };

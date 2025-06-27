@@ -1,38 +1,48 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import FormInput from "../../components/FormInput";
+import FormInput from "../../components/form/FormInput.tsx";
 import axios from "axios";
-import LoadingPage from "../../components/LoadingPage";
+import LoadingPage from "../../components/LoadingPage.jsx";
 
-const BusinessInformation = () => {
-  const [loading, setLoading] = useState(true);
-  const [salonName, setSalonName] = useState("");
-  const [businessAddress, setBusinessAddress] = useState("");
-  const [postcode, setPostcode] = useState("");
-  const [state, setState] = useState("");
-  const [country, setCountry] = useState("");
-  const [error, setError] = useState("");
+const BusinessInformation: React.FC = () => {
+  const [loading, setLoading] = useState<boolean>(true);
+  const [salonName, setSalonName] = useState<string>("");
+  const [businessAddress, setBusinessAddress] = useState<string>("");
+  const [postcode, setPostcode] = useState<string>("");
+  const [state, setState] = useState<string>("");
+  const [country, setCountry] = useState<string>("");
+  const [error, setError] = useState<string>("");
   const navigate = useNavigate();
   const location = useLocation();
-  const userId = location.state?.userId || localStorage.getItem("id");
+  const userId: string = location.state?.userId || localStorage.getItem("id") || "";
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer: NodeJS.Timeout = setTimeout(() => {
       setLoading(false);
-    }, 2000); // Simulating a 2-second loading time
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, []);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
-    const fullName = localStorage.getItem("fullName");
-    const email = localStorage.getItem("email");
+    if (!salonName.trim() || !businessAddress.trim() || !postcode.trim() || !state || !country) {
+      setError("All fields are required");
+      return;
+    }
+
+    const fullName: string | null = localStorage.getItem("fullName");
+    const email: string | null = localStorage.getItem("email");
+
+    if (!fullName || !email) {
+      setError("User information not found. Please sign up again.");
+      return;
+    }
 
     try {
-      const response = await axios.post("/api/record_business_information", {
+      await axios.post("/api/record_business_information", {
         id: userId,
         full_name: fullName,
         email: email,
@@ -42,7 +52,7 @@ const BusinessInformation = () => {
         state: state,
         country: country,
       });
-      navigate("/link-your-pos"); // Navigate to the new StripeIntegration page
+      navigate("/link-your-pos");
     } catch (error) {
       console.error("Error submitting business information:", error);
       setError("An error occurred. Please try again.");
@@ -97,26 +107,29 @@ const BusinessInformation = () => {
         {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
         <form onSubmit={handleSubmit} style={{ width: "100%" }}>
           <FormInput
+            id="salonName"
             label="Salon Name"
             type="text"
             value={salonName}
-            onChange={(e) => setSalonName(e.target.value)}
+            onChange={(value) => setSalonName(value as string)}
             required
             hint="e.g Heavens Salon"
           />
           <FormInput
+            id="businessAddress"
             label="Business Address"
             type="text"
             value={businessAddress}
-            onChange={(e) => setBusinessAddress(e.target.value)}
+            onChange={(value) => setBusinessAddress(value as string)}
             required
             hint="e.g 10 Alex Avenue"
           />
           <FormInput
+            id="postcode"
             label="Postcode"
             type="text"
             value={postcode}
-            onChange={(e) => setPostcode(e.target.value)}
+            onChange={(value) => setPostcode(value as string)}
             required
             hint="e.g 101 020"
           />
@@ -125,7 +138,7 @@ const BusinessInformation = () => {
             type="select"
             id="state"
             value={state}
-            onChange={(e) => setState(e.target.value)}
+            onChange={(value) => setState(value as string)}
             required
             hint="Select your state"
             options={[
@@ -133,7 +146,6 @@ const BusinessInformation = () => {
               { value: "Scotland", label: "Scotland" },
               { value: "Wales", label: "Wales" },
               { value: "Northern Ireland", label: "Northern Ireland" },
-              // Add more counties as needed
             ]}
           />
           <FormInput
@@ -141,7 +153,7 @@ const BusinessInformation = () => {
             type="select"
             id="country"
             value={country}
-            onChange={(e) => setCountry(e.target.value)}
+            onChange={(value) => setCountry(value as string)}
             required
             hint="Select your country"
             options={[{ value: "United Kingdom", label: "United Kingdom" }]}

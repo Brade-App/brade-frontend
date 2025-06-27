@@ -3,29 +3,41 @@ import { useLocation } from "react-router-dom";
 import axios from "axios";
 import LoadingPage from "../../components/LoadingPage";
 
-const SquareRedirect = () => {
+interface SquareResponse {
+  success: boolean;
+  error?: string;
+}
+
+interface PostMessage {
+  type: string;
+}
+
+const SquareRedirect: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const handleRedirect = async () => {
+    const handleRedirect = async (): Promise<void> => {
       const urlParams = new URLSearchParams(location.search);
-      const code = urlParams.get("code");
+      const code: string | null = urlParams.get("code");
       if (code) {
         try {
-          const response = await axios.post(
+          const response = await axios.post<SquareResponse>(
             "/api/square/record-square-transactions",
             {
               id: localStorage.getItem("id"),
               code: code,
             }
           );
-          window.opener.postMessage({ type: "SQUARE_CONNECT_SUCCESS" }, "*");
+          const message: PostMessage = { type: "SQUARE_CONNECT_SUCCESS" };
+          window.opener.postMessage(message, "*");
         } catch (error) {
           console.error("Error handling Square redirect:", error);
-          window.opener.postMessage({ type: "SQUARE_CONNECT_ERROR" }, "*");
+          const message: PostMessage = { type: "SQUARE_CONNECT_ERROR" };
+          window.opener.postMessage(message, "*");
         }
       } else {
-        window.opener.postMessage({ type: "SQUARE_CONNECT_ERROR" }, "*");
+        const message: PostMessage = { type: "SQUARE_CONNECT_ERROR" };
+        window.opener.postMessage(message, "*");
       }
       window.close();
     };

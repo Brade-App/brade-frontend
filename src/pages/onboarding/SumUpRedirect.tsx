@@ -3,31 +3,43 @@ import { useLocation } from "react-router-dom";
 import axios from "axios";
 import LoadingPage from "../../components/LoadingPage";
 
-const SumUpRedirect = () => {
+interface SumUpResponse {
+  success: boolean;
+  error?: string;
+}
+
+interface PostMessage {
+  type: string;
+}
+
+const SumUpRedirect: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const handleRedirect = async () => {
+    const handleRedirect = async (): Promise<void> => {
       const urlParams = new URLSearchParams(location.search);
-      const code = urlParams.get("code");
-      const state = urlParams.get("state");
+      const code: string | null = urlParams.get("code");
+      const state: string | null = urlParams.get("state");
 
       if (code && state === "2cFCsY36y95lFHk4") {
         try {
-          const response = await axios.post(
+          const response = await axios.post<SumUpResponse>(
             "/api/sumup/record-sumup-transactions",
             {
               id: localStorage.getItem("id"),
               code: code,
             }
           );
-          window.opener.postMessage({ type: "SUMUP_CONNECT_SUCCESS" }, "*");
+          const message: PostMessage = { type: "SUMUP_CONNECT_SUCCESS" };
+          window.opener.postMessage(message, "*");
         } catch (error) {
           console.error("Error handling SumUp redirect:", error);
-          window.opener.postMessage({ type: "SUMUP_CONNECT_ERROR" }, "*");
+          const message: PostMessage = { type: "SUMUP_CONNECT_ERROR" };
+          window.opener.postMessage(message, "*");
         }
       } else {
-        window.opener.postMessage({ type: "SUMUP_CONNECT_ERROR" }, "*");
+        const message: PostMessage = { type: "SUMUP_CONNECT_ERROR" };
+        window.opener.postMessage(message, "*");
       }
       window.close();
     };

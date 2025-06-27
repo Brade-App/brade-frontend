@@ -3,27 +3,34 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import LoadingPage from "../../components/LoadingPage";
 
-const AccountCreatedSuccessly = () => {
+interface StripeTokenResponse {
+  success: boolean;
+  access_token?: string;
+  error?: string;
+}
+
+const AccountCreatedSuccessly: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const authorizationProcessed = useRef(false);
+  const [error, setError] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const authorizationProcessed = useRef<boolean>(false);
 
   useEffect(() => {
-    const handleAuthorization = async () => {
+    let timer: NodeJS.Timeout;
+    
+    const handleAuthorization = async (): Promise<void> => {
       if (authorizationProcessed.current) return;
       authorizationProcessed.current = true;
 
       const urlParams = new URLSearchParams(location.search);
-      const authorization_code = urlParams.get("code");
+      const authorization_code: string | null = urlParams.get("code");
 
       if (authorization_code) {
         try {
-          const response = await axios.post("/api/stripe/get_access_token", {
+          const response = await axios.post<StripeTokenResponse>("/api/stripe/get_access_token", {
             code: authorization_code,
           });
-          // You might want to store some data from the response in localStorage or context
         } catch (error) {
           console.error("Error connecting Stripe account:", error);
           setError("Failed to connect Stripe account. Please try again.");
@@ -33,12 +40,16 @@ const AccountCreatedSuccessly = () => {
       setIsLoading(false);
 
       // Set a timeout to navigate after showing the success message
-      setTimeout(() => {
-        navigate("/main-menu"); // Replace "/main-menu" with the actual path to your main menu page
-      }, 3500); // 3.5 seconds
+      timer = setTimeout(() => {
+        navigate("/main-menu");
+      }, 3500);
     };
 
     handleAuthorization();
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [location, navigate]);
 
   if (isLoading) {

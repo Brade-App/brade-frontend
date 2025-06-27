@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import FormInput from "../../components/FormInput";
+import FormInput from "../../components/form/FormInput.tsx";
 
 const Settings = () => {
   const [marginGoal, setMarginGoal] = useState(8);

@@ -1,22 +1,29 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import LinkYourPOSAccount from "./LinkYourPOSAccount";
+import LinkYourPOSAccount from "./LinkYourPOSAccount.tsx";
 
-const QueuedPOSLinks = () => {
+interface StoredState {
+  posQueue: string[];
+  selectedPOS: string;
+  selectedBank?: string;
+  currentStep: string;
+}
+
+const QueuedPOSLinks: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [posQueue, setPosQueue] = useState([]);
-  const [currentPOS, setCurrentPOS] = useState(null);
-  const [selectedBank, setSelectedBank] = useState(null);
+  const [posQueue, setPosQueue] = useState<string[]>([]);
+  const [currentPOS, setCurrentPOS] = useState<string | null>(null);
+  const [selectedBank, setSelectedBank] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     const storedState = localStorage.getItem("onboarding_state");
     if (storedState) {
-      const parsedState = JSON.parse(storedState);
+      const parsedState: StoredState = JSON.parse(storedState);
       const updatedQueue = parsedState.posQueue.slice(1); // Remove the first item
       setPosQueue(updatedQueue);
       setCurrentPOS(updatedQueue.length > 0 ? updatedQueue[0] : null);
-      setSelectedBank(parsedState.selectedBank);
+      setSelectedBank(parsedState.selectedBank ?? undefined);
       // Remove the stored state after retrieving it
       localStorage.removeItem("onboarding_state");
 
@@ -44,13 +51,16 @@ const QueuedPOSLinks = () => {
   }, [posQueue, currentPOS]);
 
   const handleNextPOS = () => {
-    if (posQueue.includes("gocardless")) {
+    console.log("handleNextPOS called with currentPOS:", currentPOS, "posQueue:", posQueue);
+    if (currentPOS === "gocardless") {
+      console.log("Current POS is gocardless, navigating to account-created-success");
       const newQueue = posQueue.slice(1);
       setPosQueue(newQueue);
       setCurrentPOS(newQueue.length > 0 ? newQueue[0] : null);
       localStorage.removeItem("onboarding_state");
       navigate("/account-created-success");
     } else {
+      console.log("Current POS is not gocardless:", currentPOS);
       const newQueue = posQueue.slice(1);
       setPosQueue(newQueue);
       setCurrentPOS(newQueue.length > 0 ? newQueue[0] : null);

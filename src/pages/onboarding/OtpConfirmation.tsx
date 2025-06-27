@@ -2,20 +2,37 @@ import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
-const OtpConfirmation = () => {
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-  const [error, setError] = useState("");
+interface LocationState {
+  email: string;
+}
+
+interface OtpResponse {
+  id?: string;
+  error?: string;
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      error?: string;
+    };
+  };
+}
+
+const OtpConfirmation: React.FC = () => {
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [error, setError] = useState<string>("");
   const navigate = useNavigate();
   const location = useLocation();
-  const { email } = location.state || {};
-  const inputRefs = useRef([]);
+  const { email } = (location.state as LocationState) || {};
+  const inputRefs = useRef<HTMLInputElement[]>([]);
 
   useEffect(() => {
     inputRefs.current[0].focus();
   }, []);
 
-  const handleChange = (element, index) => {
-    if (isNaN(element.value)) return false;
+  const handleChange = (element: HTMLInputElement, index: number) => {
+    if (isNaN(Number(element.value))) return false;
 
     setOtp([...otp.map((d, idx) => (idx === index ? element.value : d))]);
 
@@ -27,7 +44,7 @@ const OtpConfirmation = () => {
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -38,7 +55,7 @@ const OtpConfirmation = () => {
     }
 
     try {
-      const response = await axios.post("/api/verify_otp", {
+      const response = await axios.post<OtpResponse>("/api/verify_otp", {
         email: email,
         token: otpString,
       });
@@ -47,12 +64,14 @@ const OtpConfirmation = () => {
         return;
       }
       const userId = response.data.id;
-      localStorage.setItem("id", userId);
-      navigate("/business-information", { state: { userId } });
+      if (userId) {
+        localStorage.setItem("id", userId);
+        navigate("/business-information", { state: { userId } });
+      }
     } catch (error) {
       console.error("Error verifying OTP:", error);
       setError(
-        error.response?.data?.error || "An error occurred during sign up"
+        (error as ApiError).response?.data?.error || "An error occurred during sign up"
       );
     }
   };
@@ -62,7 +81,7 @@ const OtpConfirmation = () => {
       await axios.post("/api/resend_otp", {
         email,
       });
-      setError(""); // Clear any existing errors
+      setError(""); 
       alert("A new OTP has been sent to your email.");
     } catch (error) {
       console.error("Error resending OTP:", error);
@@ -135,8 +154,8 @@ const OtpConfirmation = () => {
                 <input
                   key={index}
                   type="text"
-                  maxLength="1"
-                  ref={(el) => (inputRefs.current[index] = el)}
+                  maxLength={1}
+                  ref={(el) => (inputRefs.current[index] = el as HTMLInputElement)}
                   value={data}
                   onChange={(e) => handleChange(e.target, index)}
                   style={{

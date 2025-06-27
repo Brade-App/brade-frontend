@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import FormInput from "../../components/FormInput";
+import FormInput from "../../components/form/FormInput.tsx";
 import { HiOutlineArrowLeft } from "react-icons/hi";
 
 const RequirementBox = ({ met, text }) => (

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import FormInput from "../../components/FormInput";
+import FormInput from "../../components/form/FormInput.tsx";
 
-const LinkYourPOS = () => {
+const LinkYourPOS: React.FC = () => {
   const navigate = useNavigate();
-  const [selectedPOS, setSelectedPOS] = useState([]);
+  const [selectedPOS, setSelectedPOS] = useState<string[]>([]);
 
   const handlePOSSelection = () => {
     if (selectedPOS.length > 0) {
@@ -63,7 +63,7 @@ const LinkYourPOS = () => {
           type="multiselect"
           id="posSelection"
           value={selectedPOS}
-          onChange={(e) => setSelectedPOS(e.target.value)}
+          onChange={(value) => setSelectedPOS(value as string[])}
           required
           hint="Select"
           options={[

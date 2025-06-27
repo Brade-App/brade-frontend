@@ -5,27 +5,27 @@ import {
   Routes,
   Navigate, // Make sure this is included if you're using it
 } from "react-router-dom";
-import SignUp from "./pages/onboarding/SignUp";
-import OtpConfirmation from "./pages/onboarding/OtpConfirmation";
-import BusinessInformation from "./pages/onboarding/BusinessInformation";
-import LinkYourPOSAccount from "./pages/onboarding/LinkYourPOSAccount";
-import AccountCreatedSuccessly from "./pages/onboarding/AccountCreatedSuccessly";
+import SignUp from "./pages/onboarding/SignUp.tsx";
+import OtpConfirmation from "./pages/onboarding/OtpConfirmation.tsx";
+import BusinessInformation from "./pages/onboarding/BusinessInformation.tsx";
+import LinkYourPOSAccount from "./pages/onboarding/LinkYourPOSAccount.tsx";
+import AccountCreatedSuccessly from "./pages/onboarding/AccountCreatedSuccessly.tsx";
 import MainMenu from "./pages/main_menu/MainMenu";
 import Dashboard from "./pages/main_menu/Dashboard";
 import Reports from "./pages/main_menu/Reports";
 import Settings from "./pages/main_menu/Settings";
-import Login from "./pages/login/Login";
+import Login from "./pages/login/Login.tsx";
 import ForgetPassword from "./pages/login/ForgetPassword";
 import PasswordReset from "./pages/login/PasswordReset";
 import SetNewPassword from "./pages/login/SetNewPassword";
 import AllDone from "./pages/login/AllDone";
-import LinkYourPOS from "./pages/onboarding/LinkYourPOS";
-import QueuedPOSLinks from "./pages/onboarding/QueuedPOSLinks";
-import LinkBusinessBankAccount from "./pages/onboarding/LinkBusinessBankAccount";
-import GoCardlessRedirect from "./pages/onboarding/GoCardlessRedirect";
-import StripeRedirect from "./pages/onboarding/StripeRedirect";
-import SquareRedirect from "./pages/onboarding/SquareRedirect";
-import SumUpRedirect from "./pages/onboarding/SumUpRedirect";
+import LinkYourPOS from "./pages/onboarding/LinkYourPOS.tsx";
+import QueuedPOSLinks from "./pages/onboarding/QueuedPOSLinks.tsx";
+import LinkBusinessBankAccount from "./pages/onboarding/LinkBusinessBankAccount.tsx";
+import GoCardlessRedirect from "./pages/onboarding/GoCardlessRedirect.tsx";
+import StripeRedirect from "./pages/onboarding/StripeRedirect.tsx";
+import SquareRedirect from "./pages/onboarding/SquareRedirect.tsx";
+import SumUpRedirect from "./pages/onboarding/SumUpRedirect.tsx";
 import Profile from "./pages/main_menu/Profile"; // Import the new Profile component
 
 function App() {

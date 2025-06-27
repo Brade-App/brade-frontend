@@ -1,20 +1,39 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import FormInput from "../../components/FormInput";
+import FormInput from "../../components/form/FormInput.tsx";
 
-const LinkBusinessBankAccount = () => {
+interface Bank {
+  id: string;
+  name: string;
+}
+
+interface BankResponse {
+  banks: Bank[];
+}
+
+interface BankOption {
+  value: string;
+  label: string;
+}
+
+interface NavigationState {
+  selectedPOS: string[];
+  selectedBank: string;
+}
+
+const LinkBusinessBankAccount: React.FC = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [banks, setBanks] = useState([]);
-  const [selectedBank, setSelectedBank] = useState("");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [banks, setBanks] = useState<BankOption[]>([]);
+  const [selectedBank, setSelectedBank] = useState<string>("");
 
   useEffect(() => {
-    const fetchBanks = async () => {
+    const fetchBanks = async (): Promise<void> => {
       try {
-        const response = await axios.get("/api/gocardless/choose-a-bank");
-        const bankOptions = response.data.banks.map((bank) => ({
+        const response = await axios.get<BankResponse>("/api/gocardless/choose-a-bank");
+        const bankOptions: BankOption[] = response.data.banks.map((bank) => ({
           value: bank.id,
           label: bank.name,
         }));
@@ -37,14 +56,14 @@ const LinkBusinessBankAccount = () => {
     fetchBanks();
   }, []);
 
-  const handleLinkBank = async () => {
+  const handleLinkBank = async (): Promise<void> => {
     if (selectedBank) {
       console.log(`Linking bank with ID: ${selectedBank}`);
       navigate("/queued-pos-links", {
         state: {
           selectedPOS: ["gocardless"],
           selectedBank: selectedBank,
-        },
+        } as NavigationState,
       });
     } else {
       setError("Please select a bank before proceeding.");
@@ -109,7 +128,7 @@ const LinkBusinessBankAccount = () => {
           type="select"
           id="bankSelection"
           value={selectedBank}
-          onChange={(e) => setSelectedBank(e.target.value)}
+          onChange={(value) => setSelectedBank(value as string)}
           required
           hint="Select"
           options={banks}
