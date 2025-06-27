@@ -134,6 +134,44 @@ const LinkYourPOSAccount: React.FC<LinkYourPOSAccountProps> = ({
     return () => window.removeEventListener("message", handleMessage);
   }, [onComplete]);
 
+  // Check for localStorage-based GoCardless connection status
+  useEffect(() => {
+    const checkGoCardlessStatus = () => {
+      const status = localStorage.getItem("gocardless_connection_status");
+      const timestamp = localStorage.getItem("gocardless_connection_timestamp");
+      
+      if (status && timestamp) {
+        const timestampNum = parseInt(timestamp);
+        const now = Date.now();
+        
+        // Only process if the status is recent (within last 30 seconds)
+        if (now - timestampNum < 30000) {
+          console.log("Processing localStorage GoCardless status:", status);
+          
+          if (status === "success") {
+            console.log("GoCardless connection successful via localStorage");
+            onComplete();
+          } else if (status === "error") {
+            console.error("GoCardless connection failed via localStorage");
+            setError("Failed to connect. Please try again.");
+          }
+          
+          // Clear the localStorage items after processing
+          localStorage.removeItem("gocardless_connection_status");
+          localStorage.removeItem("gocardless_connection_timestamp");
+        }
+      }
+    };
+
+    // Check immediately
+    checkGoCardlessStatus();
+    
+    // Also check periodically in case the user navigates back to this page
+    const interval = setInterval(checkGoCardlessStatus, 5000);
+    
+    return () => clearInterval(interval);
+  }, [onComplete]);
+
   return (
     <div
       style={{

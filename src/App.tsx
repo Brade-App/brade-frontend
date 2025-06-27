@@ -3,32 +3,48 @@ import {
   BrowserRouter as Router,
   Route,
   Routes,
-  Navigate, // Make sure this is included if you're using it
+  Navigate, 
 } from "react-router-dom";
-import SignUp from "./pages/onboarding/SignUp.tsx";
-import OtpConfirmation from "./pages/onboarding/OtpConfirmation.tsx";
-import BusinessInformation from "./pages/onboarding/BusinessInformation.tsx";
-import LinkYourPOSAccount from "./pages/onboarding/LinkYourPOSAccount.tsx";
-import AccountCreatedSuccessly from "./pages/onboarding/AccountCreatedSuccessly.tsx";
+import SignUp from "./pages/onboarding/SignUp";
+import OtpConfirmation from "./pages/onboarding/OtpConfirmation";
+import BusinessInformation from "./pages/onboarding/BusinessInformation";
+import LinkYourPOSAccount from "./pages/onboarding/LinkYourPOSAccount";
+import AccountCreatedSuccessly from "./pages/onboarding/AccountCreatedSuccessly";
 import MainMenu from "./pages/main_menu/MainMenu";
 import Dashboard from "./pages/main_menu/Dashboard";
 import Reports from "./pages/main_menu/Reports";
 import Settings from "./pages/main_menu/Settings";
-import Login from "./pages/login/Login.tsx";
+import Login from "./pages/login/Login";
 import ForgetPassword from "./pages/login/ForgetPassword";
 import PasswordReset from "./pages/login/PasswordReset";
 import SetNewPassword from "./pages/login/SetNewPassword";
 import AllDone from "./pages/login/AllDone";
-import LinkYourPOS from "./pages/onboarding/LinkYourPOS.tsx";
-import QueuedPOSLinks from "./pages/onboarding/QueuedPOSLinks.tsx";
-import LinkBusinessBankAccount from "./pages/onboarding/LinkBusinessBankAccount.tsx";
-import GoCardlessRedirect from "./pages/onboarding/GoCardlessRedirect.tsx";
-import StripeRedirect from "./pages/onboarding/StripeRedirect.tsx";
-import SquareRedirect from "./pages/onboarding/SquareRedirect.tsx";
-import SumUpRedirect from "./pages/onboarding/SumUpRedirect.tsx";
-import Profile from "./pages/main_menu/Profile"; // Import the new Profile component
+import LinkYourPOS from "./pages/onboarding/LinkYourPOS";
+import QueuedPOSLinks from "./pages/onboarding/QueuedPOSLinks";
+import LinkBusinessBankAccount from "./pages/onboarding/LinkBusinessBankAccount";
+import GoCardlessRedirect from "./pages/onboarding/GoCardlessRedirect";
+import StripeRedirect from "./pages/onboarding/StripeRedirect";
+import SquareRedirect from "./pages/onboarding/SquareRedirect";
+import SumUpRedirect from "./pages/onboarding/SumUpRedirect";
+import Profile from "./pages/main_menu/Profile"; 
 
-function App() {
+// Wrapper component for LinkYourPOSAccount to provide required props
+const LinkYourPOSAccountWrapper: React.FC = () => {
+  const handleComplete = () => {
+    // Handle completion logic here
+    console.log("POS account linking completed");
+  };
+
+  return (
+    <LinkYourPOSAccount
+      selectedPOS=""
+      posQueue={[]}
+      onComplete={handleComplete}
+    />
+  );
+};
+
+const App: React.FC = () => {
   return (
     <Router>
       <div className="App">
@@ -43,7 +59,7 @@ function App() {
           <Route path="/queued-pos-links" element={<QueuedPOSLinks />} />
           <Route
             path="/link-your-pos-account"
-            element={<LinkYourPOSAccount />}
+            element={<LinkYourPOSAccountWrapper />}
           />
           <Route
             path="/account-created-success"
@@ -57,8 +73,7 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="reports" element={<Reports />} />
             <Route path="settings" element={<Settings />} />
-            <Route path="profile" element={<Profile />} />{" "}
-            {/* Add this new route */}
+            <Route path="profile" element={<Profile />} />
           </Route>
           <Route path="/" element={<Navigate replace to="/login" />} />
           <Route path="/login" element={<Login />} />
@@ -74,6 +89,6 @@ function App() {
       </div>
     </Router>
   );
-}
+};
 
-export default App;
+export default App; 

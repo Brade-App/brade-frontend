@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import FormInput from "../../components/form/FormInput.tsx";
+import FormInput from "../../components/form/FormInput";
 
 const LinkYourPOS: React.FC = () => {
   const navigate = useNavigate();

@@ -9,6 +9,8 @@ import {
   Title,
   Tooltip,
   Legend,
+  Filler,
+  ChartOptions,
 } from "chart.js";
 
 ChartJS.register(
@@ -18,31 +20,55 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  Filler
 );
 
-const RevenueChart = ({ revenues }) => {
-  const months = revenues.map((revenue) => revenue.month);
-  const amounts = revenues.map((revenue) => revenue.amount);
+interface Expense {
+  month: string;
+  amount: number;
+}
+
+interface ExpensesChartProps {
+  expenses: Expense[];
+}
+
+const ExpensesChart: React.FC<ExpensesChartProps> = ({ expenses }) => {
+  const months = expenses.map((expense) => expense.month);
+  const amounts = expenses.map((expense) => expense.amount);
 
   const data = {
     labels: months,
     datasets: [
       {
-        label: "Revenue",
+        label: "Expenses",
         data: amounts,
-        borderColor: "#EDA10D",
-        backgroundColor: "#EDA10D",
-        pointBackgroundColor: "#FFFFFF",
-        pointBorderColor: "#EDA10D",
-        pointBorderWidth: 3,
-        pointRadius: 6,
-        tension: 0,
+        borderColor: "rgba(24, 20, 243, 1)",
+        borderWidth: 3,
+        backgroundColor: function (context: any) {
+          const chart = context.chart;
+          const { ctx, chartArea } = chart;
+          if (!chartArea) {
+            return null;
+          }
+          const gradient = ctx.createLinearGradient(
+            0,
+            chartArea.top,
+            0,
+            chartArea.bottom
+          );
+          gradient.addColorStop(0, "rgba(45, 96, 255, 0.25)");
+          gradient.addColorStop(1, "rgba(45, 96, 255, 0)");
+          return gradient;
+        },
+        pointRadius: 0,
+        tension: 0.4,
+        fill: true,
       },
     ],
   };
 
-  const options = {
+  const options: ChartOptions<"line"> = {
     responsive: true,
     maintainAspectRatio: false,
     scales: {
@@ -76,7 +102,6 @@ const RevenueChart = ({ revenues }) => {
         grid: {
           color: "#DFE5EE",
           lineWidth: 1,
-          borderDash: [5, 5],
         },
         border: {
           display: false,
@@ -90,7 +115,7 @@ const RevenueChart = ({ revenues }) => {
       },
       title: {
         display: true,
-        text: "Revenue",
+        text: "Expenses",
         font: {
           size: 16,
           weight: "bold",
@@ -100,12 +125,7 @@ const RevenueChart = ({ revenues }) => {
         padding: {
           bottom: 20,
         },
-        align: "start", // This aligns the title to the left
-      },
-    },
-    layout: {
-      padding: {
-        left: 10, // Add some left padding to prevent the title from touching the edge
+        align: "start" as const,
       },
     },
   };
@@ -113,4 +133,4 @@ const RevenueChart = ({ revenues }) => {
   return <Line data={data} options={options} />;
 };
 
-export default RevenueChart;
+export default ExpensesChart;

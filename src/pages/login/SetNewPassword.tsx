@@ -1,10 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import FormInput from "../../components/form/FormInput.tsx";
+import FormInput from "../../components/form/FormInput";
 import { HiOutlineArrowLeft } from "react-icons/hi";
 
-const RequirementBox = ({ met, text }) => (
+interface RequirementBoxProps {
+  met: boolean;
+  text: string;
+}
+
+const RequirementBox: React.FC<RequirementBoxProps> = ({ met, text }) => (
   <div
     style={{
       display: "inline-block",
@@ -28,17 +33,17 @@ const RequirementBox = ({ met, text }) => (
   </div>
 );
 
-const SetNewPassword = () => {
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+const SetNewPassword: React.FC = () => {
+  const [password, setPassword] = useState<string>("");
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [accessToken, setAccessToken] = useState("");
-  const [refreshToken, setRefreshToken] = useState("");
+  const [accessToken, setAccessToken] = useState<string>("");
+  const [refreshToken, setRefreshToken] = useState<string>("");
 
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState<string>("");
 
   useEffect(() => {
     // Extract tokens from the URL hash
@@ -48,18 +53,18 @@ const SetNewPassword = () => {
     const access_token = params.get("access_token");
     const refresh_token = params.get("refresh_token");
 
-    setAccessToken(access_token);
-    setRefreshToken(refresh_token);
+    setAccessToken(access_token || "");
+    setRefreshToken(refresh_token || "");
 
     // Reauthenticate user with the tokens
-    const reauthenticateUser = async () => {
+    const reauthenticateUser = async (): Promise<void> => {
       try {
         const response = await axios.post("/api/reauthenticate", {
           access_token: access_token,
           refresh_token: refresh_token,
         });
 
-        if (!response.error) {
+        if (response.status === 200) {
           console.log("User reauthenticated successfully");
           // You might want to update the tokens here if the API returns new ones
           // setAccessToken(response.data.newAccessToken);
@@ -91,12 +96,12 @@ const SetNewPassword = () => {
     }
   }, [location, navigate]);
 
-  const [hasUpperCase, setHasUpperCase] = useState(false);
-  const [hasLowerCase, setHasLowerCase] = useState(false);
-  const [hasNumber, setHasNumber] = useState(false);
-  const [hasValidLength, setHasValidLength] = useState(false);
+  const [hasUpperCase, setHasUpperCase] = useState<boolean>(false);
+  const [hasLowerCase, setHasLowerCase] = useState<boolean>(false);
+  const [hasNumber, setHasNumber] = useState<boolean>(false);
+  const [hasValidLength, setHasValidLength] = useState<boolean>(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setError("");
 
@@ -137,13 +142,15 @@ const SetNewPassword = () => {
     }
   };
 
-  const handlePasswordChange = (e) => {
-    const newPassword = e.target.value;
-    setPassword(newPassword);
-    setHasUpperCase(/[A-Z]/.test(newPassword));
-    setHasLowerCase(/[a-z]/.test(newPassword));
-    setHasNumber(/\d/.test(newPassword));
-    setHasValidLength(newPassword.length >= 7 && newPassword.length <= 16);
+  const handlePasswordChange = (value: string | string[]): void => {
+    if (typeof value === 'string') {
+      const newPassword = value;
+      setPassword(newPassword);
+      setHasUpperCase(/[A-Z]/.test(newPassword));
+      setHasLowerCase(/[a-z]/.test(newPassword));
+      setHasNumber(/\d/.test(newPassword));
+      setHasValidLength(newPassword.length >= 7 && newPassword.length <= 16);
+    }
   };
 
   return (
@@ -206,7 +213,11 @@ const SetNewPassword = () => {
             type="password"
             id="confirmPassword"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={(value: string | string[]) => {
+              if (typeof value === 'string') {
+                setConfirmPassword(value);
+              }
+            }}
             required
             hint="Confirm new password"
           />

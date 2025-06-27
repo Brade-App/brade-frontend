@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import { PasswordInputProps, commonStyles } from "./types.ts";
+import { PasswordInputProps, commonStyles } from "./types";
 
 const PasswordInput: React.FC<PasswordInputProps> = ({
   id,

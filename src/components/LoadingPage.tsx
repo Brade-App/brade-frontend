@@ -1,6 +1,14 @@
 import React from "react";
 
-const LoadingPage = ({ color = "#f564a9", backgroundColor = "#f9f9f9" }) => {
+interface LoadingPageProps {
+  color?: string;
+  backgroundColor?: string;
+}
+
+const LoadingPage: React.FC<LoadingPageProps> = ({ 
+  color = "#f564a9", 
+  backgroundColor = "#f9f9f9" 
+}) => {
   return (
     <div
       style={{

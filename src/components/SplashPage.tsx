@@ -1,6 +1,6 @@
 import React from "react";
 
-const SplashPage = () => {
+const SplashPage: React.FC = () => {
   return (
     <div
       style={{

@@ -1,10 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, ReactNode } from "react";
 
-const MobileBlocker = ({ children }) => {
-  const [isMobile, setIsMobile] = useState(false);
+interface MobileBlockerProps {
+  children: ReactNode;
+}
+
+const MobileBlocker: React.FC<MobileBlockerProps> = ({ children }) => {
+  const [isMobile, setIsMobile] = useState<boolean>(false);
 
   useEffect(() => {
-    const checkMobile = () => {
+    const checkMobile = (): void => {
       setIsMobile(
         window.innerWidth <= 1024 || window.innerWidth / window.innerHeight < 1
       );
@@ -50,7 +54,7 @@ const MobileBlocker = ({ children }) => {
     );
   }
 
-  return children;
+  return <>{children}</>;
 };
 
 export default MobileBlocker;

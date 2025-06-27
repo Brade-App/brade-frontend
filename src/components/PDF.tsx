@@ -1,11 +1,19 @@
+import jsPDF from "jspdf";
+
+interface TableRow {
+  description: string;
+  amount: string;
+  subtext: string;
+}
+
 const generatePDF = (
-  month,
-  streetAddress,
-  city,
-  state,
-  postalCode,
-  activeTab
-) => {
+  month: string,
+  streetAddress: string | null,
+  city: string | null,
+  state: string | null,
+  postalCode: string | null,
+  activeTab: string
+): void => {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -59,7 +67,7 @@ const generatePDF = (
 
   const startY = 80;
   const headers = ["Description", "Amount"];
-  const data =
+  const data: TableRow[] =
     activeTab === "expense"
       ? [
           {
@@ -193,3 +201,5 @@ const generatePDF = (
   // Open PDF in a new tab
   window.open(pdfUrl, "_blank");
 };
+
+export default generatePDF;

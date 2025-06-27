@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import FormInput from "../../components/form/FormInput.tsx";
+import FormInput from "../../components/form/FormInput";
 
 interface Bank {
   id: string;

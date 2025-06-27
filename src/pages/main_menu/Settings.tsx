@@ -1,106 +1,70 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import FormInput from "../../components/form/FormInput.tsx";
+import FormInput from "../../components/form/FormInput";
 
-const Settings = () => {
-  const [marginGoal, setMarginGoal] = useState(8);
-  const [revenueTarget, setRevenueTarget] = useState(6000);
-  const [retentionRate, setRetentionRate] = useState(15);
+interface Bank {
+  value: string;
+  label: string;
+}
 
-  const [banks, setBanks] = useState([]);
-  const [selectedBank, setSelectedBank] = useState("");
-  const [salesAccessTokens, setSalesAccessTokens] = useState({});
-  const [expensesAccessTokens, setExpensesAccessTokens] = useState({});
-  const [error, setError] = useState(null);
-  const [hasChanges, setHasChanges] = useState(false);
-  const [hasNotificationChanges, setHasNotificationChanges] = useState(false);
-  const [monthlySummary, setMonthlySummary] = useState(false);
-  const [actionRequired, setActionRequired] = useState(false);
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+interface AccessTokens {
+  [key: string]: string;
+}
+
+interface BankResponse {
+  banks: Array<{
+    id: string;
+    name: string;
+  }>;
+}
+
+interface FinancialGoalsResponse {
+  financial_goals: {
+    margin_goal: number;
+    revenue_target: number;
+    retention_rate: number;
+  };
+}
+
+interface AccessTokensResponse {
+  sales_access_tokens: AccessTokens;
+  expenses_access_tokens: AccessTokens;
+}
+
+interface NotificationSettingsResponse {
+  monthly_summary: boolean;
+  action_required: boolean;
+}
+
+const Settings: React.FC = () => {
+  const [marginGoal, setMarginGoal] = useState<number>(8);
+  const [revenueTarget, setRevenueTarget] = useState<number>(6000);
+  const [retentionRate, setRetentionRate] = useState<number>(15);
+
+  const [banks, setBanks] = useState<Bank[]>([]);
+  const [selectedBank, setSelectedBank] = useState<string>("");
+  const [salesAccessTokens, setSalesAccessTokens] = useState<AccessTokens>({});
+  const [expensesAccessTokens, setExpensesAccessTokens] = useState<AccessTokens>({});
+  const [error, setError] = useState<string | null>(null);
+  const [hasChanges, setHasChanges] = useState<boolean>(false);
+  const [hasNotificationChanges, setHasNotificationChanges] = useState<boolean>(false);
+  const [monthlySummary, setMonthlySummary] = useState<boolean>(false);
+  const [actionRequired, setActionRequired] = useState<boolean>(false);
+  const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth);
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
+    const handleResize = (): void => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const isMobile = windowWidth <= 1024;
+  const isMobile: boolean = windowWidth <= 1024;
 
-  useEffect(() => {
-    const fetchBanks = async () => {
-      try {
-        const response = await axios.get("/api/gocardless/choose-a-bank");
-        const bankOptions = response.data.banks.map((bank) => ({
-          value: bank.id,
-          label: bank.name,
-        }));
-
-        // Add SANDBOXFINANCE_SFIN0000 to the list of banks
-        bankOptions.unshift({
-          value: "SANDBOXFINANCE_SFIN0000",
-          label: "Sandbox Finance",
-        });
-
-        setBanks(bankOptions);
-      } catch (error) {
-        console.error("Error fetching bank list:", error);
-      }
-    };
-
-    const fetchFinancialGoals = async () => {
-      try {
-        const userId = localStorage.getItem("id");
-        const response = await axios.get(
-          `/api/database/get-financial-goals/${userId}`
-        );
-        const { margin_goal, revenue_target, retention_rate } =
-          response.data.financial_goals;
-        setMarginGoal(margin_goal);
-        setRevenueTarget(revenue_target);
-        setRetentionRate(retention_rate);
-      } catch (error) {
-        console.error("Error fetching financial goals:", error);
-      }
-    };
-
-    const fetchAccessTokens = async () => {
-      try {
-        const userId = localStorage.getItem("id");
-        const response = await axios.get(
-          `/api/database/get-access-tokens/${userId}`
-        );
-        setSalesAccessTokens(response.data.sales_access_tokens);
-        setExpensesAccessTokens(response.data.expenses_access_tokens);
-      } catch (error) {
-        console.error("Error fetching access tokens:", error);
-      }
-    };
-
-    const fetchNotificationSettings = async () => {
-      try {
-        const userId = localStorage.getItem("id");
-        const response = await axios.get(
-          `/api/database/get-notification-settings/${userId}`
-        );
-        const { monthly_summary, action_required } = response.data;
-        setMonthlySummary(monthly_summary);
-        setActionRequired(action_required);
-      } catch (error) {
-        console.error("Error fetching notification settings:", error);
-      }
-    };
-
-    fetchBanks();
-    fetchFinancialGoals();
-    fetchAccessTokens();
-    fetchNotificationSettings();
-  }, []);
-
-  const sliderStyle = (value, min, max) => ({
+  const sliderStyle = (value: number, min: number, max: number): React.CSSProperties => ({
     width: "100%",
     marginTop: "10px",
-    WebkitAppearance: "none",
-    appearance: "none",
+    WebkitAppearance: "none" as const,
+    appearance: "none" as const,
     height: "2px",
     outline: "none",
     opacity: "0.7",
@@ -130,9 +94,9 @@ const Settings = () => {
     }
   `;
 
-  const buttonStyle = {
+  const buttonStyle: React.CSSProperties = {
     display: "flex",
-    flexDirection: "column",
+    flexDirection: "column" as const,
     alignItems: "flex-start",
     padding: "15px",
     backgroundColor: "#ffffff",
@@ -144,7 +108,7 @@ const Settings = () => {
     position: "relative",
   };
 
-  const labelStyle = {
+  const labelStyle: React.CSSProperties = {
     fontFamily: "Inter, sans-serif",
     fontSize: "12px",
     fontWeight: 500,
@@ -152,7 +116,7 @@ const Settings = () => {
     marginBottom: "5px",
   };
 
-  const descriptionStyle = {
+  const descriptionStyle: React.CSSProperties = {
     fontFamily: "Inter, sans-serif",
     fontSize: "12px",
     fontWeight: 500,
@@ -160,7 +124,7 @@ const Settings = () => {
     marginBottom: "5px",
   };
 
-  const minMaxStyle = {
+  const minMaxStyle: React.CSSProperties = {
     display: "flex",
     justifyContent: "space-between",
     width: "100%",
@@ -170,21 +134,21 @@ const Settings = () => {
     fontFamily: "Inter, sans-serif",
   };
 
-  const infoStyle = {
+  const infoStyle: React.CSSProperties = {
     fontSize: "12px",
     color: "#606060",
     marginTop: "10px",
     fontFamily: "Inter, sans-serif",
   };
 
-  const highlightStyle = {
+  const highlightStyle: React.CSSProperties = {
     color: "#222222",
     fontWeight: 500,
     fontFamily: "Inter, sans-serif",
     fontSize: "12px",
   };
 
-  const titleStyle = {
+  const titleStyle: React.CSSProperties = {
     fontFamily: "Inter, sans-serif",
     fontWeight: 500,
     fontSize: "18px",
@@ -193,20 +157,20 @@ const Settings = () => {
     marginTop: isMobile ? "60px" : "40px",
   };
 
-  const radioContainerStyle = {
+  const radioContainerStyle: React.CSSProperties = {
     display: "flex",
     justifyContent: "space-between",
     marginTop: "10px",
     width: "100%",
   };
 
-  const radioGroupStyle = {
+  const radioGroupStyle: React.CSSProperties = {
     display: "flex",
     justifyContent: "space-between",
     width: "70%",
   };
 
-  const radioLabelStyle = {
+  const radioLabelStyle: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
     fontSize: "12px",
@@ -229,7 +193,7 @@ const Settings = () => {
       position: relative;
       margin-right: 5px;
       border-color: transparent;
-      background-color: #f1f2f3;  // Add this line
+      background-color: #f1f2f3;
     }
 
     .custom-radio input[type="radio"]:checked + .radio-button::after {
@@ -248,10 +212,9 @@ const Settings = () => {
       border-color: transparent;
       background-color: #f1f2f3;
     }
-    }
   `;
 
-  const saveButtonStyle = {
+  const saveButtonStyle: React.CSSProperties = {
     padding: "5px 10px",
     backgroundColor: "#f564a9",
     color: "#ffffff",
@@ -263,11 +226,10 @@ const Settings = () => {
     cursor: "pointer",
   };
 
-  const handlePOSConnection = async (pos, isConnected) => {
-    setError(null); // Clear any previous error messages
+  const handlePOSConnection = async (pos: string, isConnected: boolean): Promise<void> => {
+    setError(null);
     if (isConnected) {
       try {
-        // Make API call to disconnect the POS
         await axios.post(`/api/database/delete-tokens`, {
           id: localStorage.getItem("id"),
           processor: pos,
@@ -288,10 +250,9 @@ const Settings = () => {
         }
       } catch (error) {
         console.error(`Error disconnecting from ${pos}:`, error);
-        // Handle error (e.g., show an error message to the user)
       }
     } else {
-      let authUrl;
+      let authUrl: string | undefined;
       switch (pos) {
         case "stripe":
           authUrl = `https://marketplace.stripe.com/oauth/v2/channellink*AZHNo6RSDgAAANsQ%23EhcKFWFjY3RfMVB3U2syMkw1aElURjJrNw/authorize?client_id=ca_Qo50TCFgXJKN1uVHUpkEiBw6pjtFoi3t&redirect_uri=${window.location.origin}/stripe-redirect`;
@@ -350,7 +311,7 @@ const Settings = () => {
     }
   };
 
-  const openAuthWindow = (url) => {
+  const openAuthWindow = (url: string): void => {
     const width = 600;
     const height = 600;
     const left = window.screen.width / 2 - width / 2;
@@ -363,10 +324,9 @@ const Settings = () => {
   };
 
   useEffect(() => {
-    const handleMessage = (event) => {
+    const handleMessage = (event: MessageEvent): void => {
       if (event.data && event.data.type) {
         if (event.data.type.includes("_CONNECT_SUCCESS")) {
-          // Update the appropriate state (salesAccessTokens or expensesAccessTokens)
           const pos = event.data.type.split("_")[0].toLowerCase();
           const token = event.data.token;
           if (pos === "gocardless") {
@@ -378,7 +338,6 @@ const Settings = () => {
           console.error(
             `Failed to connect to ${event.data.type.split("_")[0]}`
           );
-          // Handle error (e.g., show an error message to the user)
         }
       }
     };
@@ -387,7 +346,7 @@ const Settings = () => {
     return () => window.removeEventListener("message", handleMessage);
   }, []);
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<void> => {
     try {
       const userId = localStorage.getItem("id");
       await axios.post(`/api/database/update-financial-goals/${userId}`, {
@@ -405,20 +364,20 @@ const Settings = () => {
     }
   };
 
-  const handleSaveNotifications = async () => {
+  const handleSaveNotifications = async (): Promise<void> => {
     try {
       const userId = localStorage.getItem("id");
-      // Replace this with the actual API call to save notification settings
+      
+      // Helper function to safely get radio button value
+      const getRadioValue = (name: string): string => {
+        const element = document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement;
+        return element?.value || "";
+      };
+
       await axios.post(`/api/database/update-notification-settings/${userId}`, {
-        monthly_summary: document.querySelector(
-          'input[name="monthlySummary"]:checked'
-        ).value,
-        action_required: document.querySelector(
-          'input[name="actionRequired"]:checked'
-        ).value,
-        email_notifications: document.querySelector(
-          'input[name="emailNotifications"]:checked'
-        ).value,
+        monthly_summary: getRadioValue("monthlySummary"),
+        action_required: getRadioValue("actionRequired"),
+        email_notifications: getRadioValue("emailNotifications"),
       });
       setHasNotificationChanges(false);
       alert("Notification settings saved successfully!");
@@ -427,6 +386,75 @@ const Settings = () => {
       alert("Failed to save notification settings. Please try again.");
     }
   };
+
+  useEffect(() => {
+    const fetchBanks = async (): Promise<void> => {
+      try {
+        const response = await axios.get<BankResponse>("/api/gocardless/choose-a-bank");
+        const bankOptions: Bank[] = response.data.banks.map((bank) => ({
+          value: bank.id,
+          label: bank.name,
+        }));
+
+        bankOptions.unshift({
+          value: "SANDBOXFINANCE_SFIN0000",
+          label: "Sandbox Finance",
+        });
+
+        setBanks(bankOptions);
+      } catch (error) {
+        console.error("Error fetching bank list:", error);
+      }
+    };
+
+    const fetchFinancialGoals = async (): Promise<void> => {
+      try {
+        const userId = localStorage.getItem("id");
+        const response = await axios.get<FinancialGoalsResponse>(
+          `/api/database/get-financial-goals/${userId}`
+        );
+        const { margin_goal, revenue_target, retention_rate } =
+          response.data.financial_goals;
+        setMarginGoal(margin_goal);
+        setRevenueTarget(revenue_target);
+        setRetentionRate(retention_rate);
+      } catch (error) {
+        console.error("Error fetching financial goals:", error);
+      }
+    };
+
+    const fetchAccessTokens = async (): Promise<void> => {
+      try {
+        const userId = localStorage.getItem("id");
+        const response = await axios.get<AccessTokensResponse>(
+          `/api/database/get-access-tokens/${userId}`
+        );
+        setSalesAccessTokens(response.data.sales_access_tokens);
+        setExpensesAccessTokens(response.data.expenses_access_tokens);
+      } catch (error) {
+        console.error("Error fetching access tokens:", error);
+      }
+    };
+
+    const fetchNotificationSettings = async (): Promise<void> => {
+      try {
+        const userId = localStorage.getItem("id");
+        const response = await axios.get<NotificationSettingsResponse>(
+          `/api/database/get-notification-settings/${userId}`
+        );
+        const { monthly_summary, action_required } = response.data;
+        setMonthlySummary(monthly_summary);
+        setActionRequired(action_required);
+      } catch (error) {
+        console.error("Error fetching notification settings:", error);
+      }
+    };
+
+    fetchBanks();
+    fetchFinancialGoals();
+    fetchAccessTokens();
+    fetchNotificationSettings();
+  }, []);
 
   return (
     <div>
@@ -468,7 +496,7 @@ const Settings = () => {
               max="100"
               value={marginGoal}
               onChange={(e) => {
-                setMarginGoal(e.target.value);
+                setMarginGoal(Number(e.target.value));
                 setHasChanges(true);
               }}
               style={sliderStyle(marginGoal, 0, 100)}
@@ -496,7 +524,7 @@ const Settings = () => {
               step="10"
               value={revenueTarget}
               onChange={(e) => {
-                setRevenueTarget(e.target.value);
+                setRevenueTarget(Number(e.target.value));
                 setHasChanges(true);
               }}
               style={sliderStyle(revenueTarget, 0, 20000)}
@@ -522,7 +550,7 @@ const Settings = () => {
               max="30"
               value={retentionRate}
               onChange={(e) => {
-                setRetentionRate(e.target.value);
+                setRetentionRate(Number(e.target.value));
                 setHasChanges(true);
               }}
               style={sliderStyle(retentionRate, 0, 30)}
@@ -737,8 +765,8 @@ const Settings = () => {
                   handlePOSConnection(
                     pos.name,
                     pos.name === "gocardless"
-                      ? expensesAccessTokens[pos.name]
-                      : salesAccessTokens[pos.name]
+                      ? !!expensesAccessTokens[pos.name]
+                      : !!salesAccessTokens[pos.name]
                   )
                 }
                 style={{
@@ -863,9 +891,11 @@ const Settings = () => {
                   type="select"
                   id="bankSelection"
                   value={selectedBank}
-                  onChange={(e) => {
-                    setSelectedBank(e.target.value);
-                    setError("");
+                  onChange={(value: string | string[]) => {
+                    if (typeof value === 'string') {
+                      setSelectedBank(value);
+                      setError(null);
+                    }
                   }}
                   required
                   hint="Select a bank"

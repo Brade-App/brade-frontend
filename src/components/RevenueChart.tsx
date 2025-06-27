@@ -9,7 +9,7 @@ import {
   Title,
   Tooltip,
   Legend,
-  Filler,
+  ChartOptions,
 } from "chart.js";
 
 ChartJS.register(
@@ -19,46 +19,40 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend,
-  Filler
+  Legend
 );
 
-const ExpensesChart = ({ expenses }) => {
-  const months = expenses.map((expense) => expense.month);
-  const amounts = expenses.map((expense) => expense.amount);
+interface Revenue {
+  month: string;
+  amount: number;
+}
+
+interface RevenueChartProps {
+  revenues: Revenue[];
+}
+
+const RevenueChart: React.FC<RevenueChartProps> = ({ revenues }) => {
+  const months = revenues.map((revenue) => revenue.month);
+  const amounts = revenues.map((revenue) => revenue.amount);
 
   const data = {
     labels: months,
     datasets: [
       {
-        label: "Expenses",
+        label: "Revenue",
         data: amounts,
-        borderColor: "rgba(24, 20, 243, 1)",
-        borderWidth: 3,
-        backgroundColor: function (context) {
-          const chart = context.chart;
-          const { ctx, chartArea } = chart;
-          if (!chartArea) {
-            return null;
-          }
-          const gradient = ctx.createLinearGradient(
-            0,
-            chartArea.top,
-            0,
-            chartArea.bottom
-          );
-          gradient.addColorStop(0, "rgba(45, 96, 255, 0.25)");
-          gradient.addColorStop(1, "rgba(45, 96, 255, 0)");
-          return gradient;
-        },
-        pointRadius: 0,
-        tension: 0.4,
-        fill: true,
+        borderColor: "#EDA10D",
+        backgroundColor: "#EDA10D",
+        pointBackgroundColor: "#FFFFFF",
+        pointBorderColor: "#EDA10D",
+        pointBorderWidth: 3,
+        pointRadius: 6,
+        tension: 0,
       },
     ],
   };
 
-  const options = {
+  const options: ChartOptions<"line"> = {
     responsive: true,
     maintainAspectRatio: false,
     scales: {
@@ -105,7 +99,7 @@ const ExpensesChart = ({ expenses }) => {
       },
       title: {
         display: true,
-        text: "Expenses",
+        text: "Revenue",
         font: {
           size: 16,
           weight: "bold",
@@ -115,7 +109,12 @@ const ExpensesChart = ({ expenses }) => {
         padding: {
           bottom: 20,
         },
-        align: "start",
+        align: "start" as const,
+      },
+    },
+    layout: {
+      padding: {
+        left: 10,
       },
     },
   };
@@ -123,4 +122,4 @@ const ExpensesChart = ({ expenses }) => {
   return <Line data={data} options={options} />;
 };
 
-export default ExpensesChart;
+export default RevenueChart;

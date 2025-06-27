@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import FormInput from "../../components/form/FormInput.tsx";
+import FormInput from "../../components/form/FormInput";
 import { HiOutlineArrowLeft } from "react-icons/hi";
 import axios from "axios";
 
-const ForgetPassword = () => {
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+const ForgetPassword: React.FC = () => {
+  const [email, setEmail] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setError("");
     setSuccess("");
@@ -88,7 +88,11 @@ const ForgetPassword = () => {
             type="email"
             id="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(value: string | string[]) => {
+              if (typeof value === 'string') {
+                setEmail(value);
+              }
+            }}
             required
             hint="name@email.com"
           />

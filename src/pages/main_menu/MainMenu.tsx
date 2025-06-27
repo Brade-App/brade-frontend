@@ -2,11 +2,34 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 
-const MainMenu = () => {
+interface User {
+  fullName: string;
+  email: string;
+  profilePhoto: string;
+  salonName: string;
+  businessAddress: string;
+  postcode: string;
+  state: string;
+  country: string;
+}
+
+interface UserDetailsResponse {
+  full_name: string;
+  email: string;
+  profile_photo?: string;
+  salon_name: string;
+  business_address: string;
+  postcode: string;
+  state: string;
+  country: string;
+}
+
+
+const MainMenu: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [selectedLink, setSelectedLink] = useState(location.pathname);
-  const [user, setUser] = useState({
+  const [selectedLink, setSelectedLink] = useState<string>(location.pathname);
+  const [user, setUser] = useState<User>({
     fullName: "",
     email: "",
     profilePhoto: "/images/profileplaceholder.png",
@@ -16,24 +39,24 @@ const MainMenu = () => {
     state: "",
     country: "",
   });
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-  const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   // Minimum swipe distance in pixels
   const minSwipeDistance = 50;
 
-  const onTouchStart = (e) => {
+  const onTouchStart = (e: React.TouchEvent<HTMLDivElement>): void => {
     setTouchEnd(null);
     setTouchStart(e.touches[0].clientX);
   };
 
-  const onTouchMove = (e) => {
+  const onTouchMove = (e: React.TouchEvent<HTMLDivElement>): void => {
     setTouchEnd(e.touches[0].clientX);
   };
 
-  const onTouchEnd = () => {
+  const onTouchEnd = (): void => {
     if (!touchStart || !touchEnd) return;
 
     const distance = touchEnd - touchStart;
@@ -58,15 +81,15 @@ const MainMenu = () => {
   }, [location.pathname, navigate]);
 
   useEffect(() => {
-    const fetchUserDetails = async () => {
-      const userId = localStorage.getItem("id");
+    const fetchUserDetails = async (): Promise<void> => {
+      const userId: string | null = localStorage.getItem("id");
       if (!userId) {
         console.error("User ID not found in local storage");
         return;
       }
 
       try {
-        const response = await axios.get(
+        const response = await axios.get<UserDetailsResponse>(
           `/api/database/get-user-details/${userId}`
         );
         setUser({
@@ -88,7 +111,7 @@ const MainMenu = () => {
     fetchUserDetails();
 
     // Add event listener for userDetailsUpdated
-    const handleUserDetailsUpdate = () => {
+    const handleUserDetailsUpdate = (): void => {
       fetchUserDetails();
     };
 
@@ -101,18 +124,20 @@ const MainMenu = () => {
   }, []);
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
+    const handleResize = (): void => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const isMobile = windowWidth <= 1024;
-  const isTestAccount = user.email === "test@bradehq.com";
+  const isMobile: boolean = windowWidth <= 1024;
+  const isTestAccount: boolean = user.email === "test@bradehq.com";
 
-  const getLinkStyle = (path) => ({
+  const getLinkStyle = (path: string): React.CSSProperties => ({
     ...linkStyle,
     backgroundColor: selectedLink === path ? "#ffffff" : "transparent",
     border: selectedLink === path ? "1px solid #efefef" : "none",
+    fontSize: isMobile ? "16px" : "14px",
+    padding: isMobile ? "15px" : "10px",
     ...((path === "/main-menu/settings" || path === "/main-menu/profile") &&
       isTestAccount && {
         opacity: 0.5,
@@ -203,7 +228,7 @@ const MainMenu = () => {
           <Link
             to="/main-menu/settings"
             style={getLinkStyle("/main-menu/settings")}
-            onClick={(e) => {
+            onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
               if (isTestAccount) {
                 e.preventDefault();
                 return;
@@ -229,13 +254,15 @@ const MainMenu = () => {
             ...userProfileStyle,
             ...getLinkStyle("/main-menu/profile"),
             textDecoration: "none",
+            margin: isMobile ? "10px 15px" : "10px",
+            padding: isMobile ? "5px" : "2px",
             ...(isTestAccount && {
               opacity: 0.5,
               cursor: "not-allowed",
               pointerEvents: "none",
             }),
           }}
-          onClick={(e) => {
+          onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
             if (isTestAccount) {
               e.preventDefault();
               return;
@@ -254,7 +281,7 @@ const MainMenu = () => {
       </nav>
 
       {/* Keep the overlay for closing the menu */}
-      {isMenuOpen && (
+      {isMenuOpen && isMobile && (
         <div
           onClick={() => setIsMenuOpen(false)}
           style={{
@@ -265,10 +292,7 @@ const MainMenu = () => {
             bottom: 0,
             backgroundColor: "rgba(0, 0, 0, 0.5)",
             zIndex: 999,
-            display: "none",
-            "@media (max-width: 767px)": {
-              display: "block",
-            },
+            display: "block",
           }}
         />
       )}
@@ -280,12 +304,8 @@ const MainMenu = () => {
           flex: 1,
           backgroundColor: "#fcfcfc",
           overflowY: "auto",
-          width: "100%",
+          width: isMobile ? "100%" : "calc(100% - 200px)",
           position: "relative",
-          "@media (min-width: 768px)": {
-            marginLeft: "200px",
-            width: "calc(100% - 200px)",
-          },
         }}
       >
         {isMobile && (
@@ -338,10 +358,6 @@ const MainMenu = () => {
             boxSizing: "border-box",
             border: "1px solid #efefef",
             borderRadius: "12px",
-            "@media (min-width: 768px)": {
-              margin: "20px 10px 20px 0px",
-              padding: "20px",
-            },
           }}
         >
           <Outlet />
@@ -351,7 +367,7 @@ const MainMenu = () => {
   );
 };
 
-const linkStyle = {
+const linkStyle: React.CSSProperties = {
   color: "#606060",
   textDecoration: "none",
   marginBottom: "18px",
@@ -362,19 +378,15 @@ const linkStyle = {
   fontSize: "14px",
   fontWeight: 500,
   padding: "10px",
-  "@media (max-width: 767px)": {
-    fontSize: "16px", // Larger text on mobile
-    padding: "15px", // Larger touch target
-  },
 };
 
-const iconStyle = {
+const iconStyle: React.CSSProperties = {
   width: "20px",
   height: "20px",
   marginRight: "10px",
 };
 
-const userProfileStyle = {
+const userProfileStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   margin: "10px",
@@ -382,20 +394,16 @@ const userProfileStyle = {
   backgroundColor: "#ffffff",
   border: "1px solid #efefef",
   borderRadius: "12px",
-  "@media (max-width: 767px)": {
-    margin: "10px 15px", // Larger margins on mobile
-    padding: "5px",
-  },
 };
 
-const profilePhotoStyle = {
+const profilePhotoStyle: React.CSSProperties = {
   width: "40px",
   height: "40px",
   borderRadius: "9px",
   marginRight: "10px",
 };
 
-const usernameStyle = {
+const usernameStyle: React.CSSProperties = {
   fontSize: "14px",
   fontWeight: 500,
   color: "#333",

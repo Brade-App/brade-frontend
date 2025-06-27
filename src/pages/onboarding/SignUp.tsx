@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import FormInput from "../../components/form/FormInput.tsx";
-import SplashPage from "../../components/SplashPage.jsx";
+import FormInput from "../../components/form/FormInput";
+import SplashPage from "../../components/SplashPage";
 
 interface PasswordRequirements {
   length: boolean;

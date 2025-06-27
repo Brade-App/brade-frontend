@@ -1,31 +1,62 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
-import PropTypes from "prop-types";
 import LoadingPage from "./LoadingPage";
 
-const BradeBot = ({ expenses, revenues, financialGoals, report, isMobile }) => {
-  const [message, setMessage] = useState(
+interface FinancialGoals {
+  marginGoal: number;
+  revenueTarget: number;
+  retentionRate: number;
+}
+
+interface MonthlyExpense {
+  month: string;
+  amount: number;
+  // Add other properties based on your API response
+}
+
+interface MonthlyRevenue {
+  month: string;
+  amount: number;
+  // Add other properties based on your API response
+}
+
+interface BradeBotProps {
+  expenses: MonthlyExpense[];
+  revenues: MonthlyRevenue[];
+  financialGoals: FinancialGoals; // Changed from array to object
+  report?: boolean;
+  isMobile?: boolean;
+}
+
+const BradeBot: React.FC<BradeBotProps> = ({ 
+  expenses, 
+  revenues, 
+  financialGoals, 
+  report = false, 
+  isMobile = false 
+}) => {
+  const [message, setMessage] = useState<string>(
     "👋 Hi there, I'm BradeBot! I'm here to answer any questions about your salon's finances"
   );
-  const [inputText, setInputText] = useState("");
-  const [isInputMode, setIsInputMode] = useState(false);
-  const [previousMessage, setPreviousMessage] = useState("");
-  const [isFullScreen, setIsFullScreen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const chatbotRef = useRef(null);
-  const sendIconRef = useRef(null);
+  const [inputText, setInputText] = useState<string>("");
+  const [isInputMode, setIsInputMode] = useState<boolean>(false);
+  const [previousMessage, setPreviousMessage] = useState<string>("");
+  const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const chatbotRef = useRef<HTMLDivElement>(null);
+  const sendIconRef = useRef<HTMLImageElement>(null);
 
-  const handleMessageClick = () => {
+  const handleMessageClick = (): void => {
     setIsInputMode(true);
     setPreviousMessage(message);
     setMessage("");
   };
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
     setInputText(e.target.value);
   };
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = async (): Promise<void> => {
     if (inputText.trim() !== "" && !isLoading) {
       setIsInputMode(false);
       setIsLoading(true);
@@ -55,14 +86,14 @@ const BradeBot = ({ expenses, revenues, financialGoals, report, isMobile }) => {
     }
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
   };
 
-  const handleCancelInput = useCallback(() => {
+  const handleCancelInput = useCallback((): void => {
     setIsInputMode(false);
     setInputText("");
     if (previousMessage) {
@@ -71,17 +102,17 @@ const BradeBot = ({ expenses, revenues, financialGoals, report, isMobile }) => {
     }
   }, [previousMessage]);
 
-  const toggleFullScreen = () => {
+  const toggleFullScreen = (): void => {
     setIsFullScreen(!isFullScreen);
   };
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
+    const handleClickOutside = (event: MouseEvent): void => {
       if (
         chatbotRef.current &&
-        !chatbotRef.current.contains(event.target) &&
+        !chatbotRef.current.contains(event.target as Node) &&
         sendIconRef.current &&
-        !sendIconRef.current.contains(event.target)
+        !sendIconRef.current.contains(event.target as Node)
       ) {
         handleCancelInput();
       }
@@ -93,7 +124,7 @@ const BradeBot = ({ expenses, revenues, financialGoals, report, isMobile }) => {
     };
   }, [previousMessage, handleCancelInput]);
 
-  const chatbotStyle = isFullScreen
+  const chatbotStyle: React.CSSProperties = isFullScreen
     ? {
         position: "fixed",
         top: isMobile ? "10px" : "20px",
@@ -225,14 +256,6 @@ const BradeBot = ({ expenses, revenues, financialGoals, report, isMobile }) => {
       </div>
     </div>
   );
-};
-
-BradeBot.propTypes = {
-  expenses: PropTypes.array.isRequired,
-  revenues: PropTypes.array.isRequired,
-  financialGoals: PropTypes.array.isRequired,
-  month: PropTypes.string,
-  isMobile: PropTypes.bool,
 };
 
 export default BradeBot;

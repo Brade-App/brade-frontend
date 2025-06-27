@@ -4,42 +4,82 @@ import RevenueChart from "../../components/RevenueChart";
 import ExpensesChart from "../../components/ExpensesChart";
 import BradeBot from "../../components/BradeBot";
 
-const Dashboard = () => {
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-  const [monthlyExpenses, setMonthlyExpenses] = useState([]);
-  const [monthlyRevenues, setMonthlyRevenues] = useState([]);
-  const [financialGoals, setFinancialGoals] = useState({
+interface FinancialGoals {
+  marginGoal: number;
+  revenueTarget: number;
+  retentionRate: number;
+}
+
+interface MonthlyData {
+  value: number;
+  percentageChange: number;
+}
+
+interface MonthlyExpense {
+  month: string;
+  amount: number;
+  // Add other properties based on your API response
+}
+
+interface MonthlyRevenue {
+  month: string;
+  amount: number;
+  // Add other properties based on your API response
+}
+
+interface FinancialGoalsResponse {
+  financial_goals: FinancialGoals;
+}
+
+interface MonthlyExpensesResponse {
+  monthly_expenses: MonthlyExpense[];
+}
+
+interface MonthlyRevenuesResponse {
+  monthly_sales: MonthlyRevenue[];
+}
+
+interface MonthlyDataResponse {
+  value: number;
+  percent_change: number;
+}
+
+const Dashboard: React.FC = () => {
+  const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth);
+  const [monthlyExpenses, setMonthlyExpenses] = useState<MonthlyExpense[]>([]);
+  const [monthlyRevenues, setMonthlyRevenues] = useState<MonthlyRevenue[]>([]);
+  const [financialGoals, setFinancialGoals] = useState<FinancialGoals>({
     marginGoal: 8,
     revenueTarget: 6000,
     retentionRate: 15,
   });
-  const [monthlyRevenueData, setMonthlyRevenueData] = useState({
+  const [monthlyRevenueData, setMonthlyRevenueData] = useState<MonthlyData>({
     value: 0,
     percentageChange: 0,
   });
-  const [monthlyExpenseData, setMonthlyExpenseData] = useState({
+  const [monthlyExpenseData, setMonthlyExpenseData] = useState<MonthlyData>({
     value: 0,
     percentageChange: 0,
   });
-  const [revenuePerClient, setRevenuePerClient] = useState({
+  const [revenuePerClient, setRevenuePerClient] = useState<MonthlyData>({
     value: 0,
     percentageChange: 0,
   });
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
+    const handleResize = (): void => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const isMobile = windowWidth <= 1024;
+  const isMobile: boolean = windowWidth <= 1024;
 
   useEffect(() => {
-    const userId = localStorage.getItem("id");
+    const userId: string | null = localStorage.getItem("id");
 
-    const fetchFinancialGoals = async () => {
+    const fetchFinancialGoals = async (): Promise<void> => {
       try {
-        const response = await axios.get(
+        const response = await axios.get<FinancialGoalsResponse>(
           `/api/database/get-financial-goals/${userId}`
         );
         setFinancialGoals(response.data.financial_goals);
@@ -48,9 +88,9 @@ const Dashboard = () => {
       }
     };
 
-    const fetchMonthlyExpenses = async () => {
+    const fetchMonthlyExpenses = async (): Promise<void> => {
       try {
-        const response = await axios.get(
+        const response = await axios.get<MonthlyExpensesResponse>(
           `/api/database/get-monthly-expenses/${userId}`
         );
         setMonthlyExpenses(response.data.monthly_expenses);
@@ -59,9 +99,9 @@ const Dashboard = () => {
       }
     };
 
-    const fetchMonthlyRevenues = async () => {
+    const fetchMonthlyRevenues = async (): Promise<void> => {
       try {
-        const response = await axios.get(
+        const response = await axios.get<MonthlyRevenuesResponse>(
           `/api/database/get-monthly-sales/${userId}`
         );
         setMonthlyRevenues(response.data.monthly_sales);
@@ -70,9 +110,9 @@ const Dashboard = () => {
       }
     };
 
-    const fetchMonthlyRevenueData = async () => {
+    const fetchMonthlyRevenueData = async (): Promise<void> => {
       try {
-        const response = await axios.get(
+        const response = await axios.get<MonthlyDataResponse>(
           `/api/database/get-current-month-sales-total/${userId}`
         );
         setMonthlyRevenueData({
@@ -81,7 +121,6 @@ const Dashboard = () => {
         });
       } catch (error) {
         console.error("Error fetching monthly revenue data:", error);
-        // Set some default values or handle the error as needed
         setMonthlyRevenueData({
           value: 0,
           percentageChange: 0,
@@ -89,9 +128,9 @@ const Dashboard = () => {
       }
     };
 
-    const fetchMonthlyExpenseData = async () => {
+    const fetchMonthlyExpenseData = async (): Promise<void> => {
       try {
-        const response = await axios.get(
+        const response = await axios.get<MonthlyDataResponse>(
           `/api/database/get-current-month-expenses-total/${userId}`
         );
         setMonthlyExpenseData({
@@ -100,7 +139,6 @@ const Dashboard = () => {
         });
       } catch (error) {
         console.error("Error fetching monthly expense data:", error);
-        // Set some default values or handle the error as needed
         setMonthlyExpenseData({
           value: 0,
           percentageChange: 0,
@@ -108,9 +146,9 @@ const Dashboard = () => {
       }
     };
 
-    const fetchRevenuePerClientData = async () => {
+    const fetchRevenuePerClientData = async (): Promise<void> => {
       try {
-        const response = await axios.get(
+        const response = await axios.get<MonthlyDataResponse>(
           `/api/database/get-current-month-revenue-per-client/${userId}`
         );
         setRevenuePerClient({
@@ -134,7 +172,7 @@ const Dashboard = () => {
     fetchRevenuePerClientData();
   }, []);
 
-  const getButtonStyle = (isMobile) => ({
+  const getButtonStyle = (isMobile: boolean): React.CSSProperties => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-start",
@@ -279,20 +317,20 @@ const Dashboard = () => {
   );
 };
 
-const iconStyle = {
+const iconStyle: React.CSSProperties = {
   width: "auto",
   height: "100%",
   marginRight: "15px",
 };
 
-const contentStyle = {
+const contentStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
   justifyContent: "center",
-  height: "70px", // Set this to match the icon height
+  height: "70px",
 };
 
-const titleStyle = {
+const titleStyle: React.CSSProperties = {
   display: "block",
   fontSize: "16px",
   fontWeight: 400,
@@ -300,12 +338,12 @@ const titleStyle = {
   marginBottom: "4px",
 };
 
-const dataContainer = {
+const dataContainer: React.CSSProperties = {
   display: "flex",
   alignItems: "baseline",
 };
 
-const dataStyle = {
+const dataStyle: React.CSSProperties = {
   display: "inline-block",
   fontFamily: "Inter, sans-serif",
   fontSize: "20px",
@@ -313,7 +351,7 @@ const dataStyle = {
   color: "#222222",
 };
 
-const percentageStyle = (isPositive) => ({
+const percentageStyle = (isPositive: boolean): React.CSSProperties => ({
   fontFamily: "Inter, sans-serif",
   fontSize: "14px",
   fontWeight: 500,

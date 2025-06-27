@@ -3,29 +3,64 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { HiOutlinePencil, HiOutlineCamera } from "react-icons/hi";
 import axios from "axios";
 
-const Profile = () => {
+interface User {
+  full_name: string;
+  email: string;
+  profilePhoto?: string;
+  salonName: string;
+  business_address: string;
+  postcode: string;
+  state: string;
+  country: string;
+}
+
+interface UserDetailsResponse {
+  full_name: string;
+  email: string;
+  profilePhoto?: string;
+  salonName: string;
+  business_address: string;
+  postcode: string;
+  state: string;
+  country: string;
+}
+
+const Profile: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState({});
-  const [profilePhoto, setProfilePhoto] = useState(
+  const [user, setUser] = useState<User>({} as User);
+  const [profilePhoto, setProfilePhoto] = useState<string>(
     "/images/profileplaceholder.png"
   );
-  const [isEditingPersonal, setIsEditingPersonal] = useState(false);
-  const [isEditingBusiness, setIsEditingBusiness] = useState(false);
-  const [isEditingPassword, setIsEditingPassword] = useState(false);
-  const [hasChanges, setHasChanges] = useState(false);
-  const [personalError, setPersonalError] = useState("");
-  const [personalSuccess, setPersonalSuccess] = useState("");
-  const [businessError, setBusinessError] = useState("");
-  const [businessSuccess, setBusinessSuccess] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
-  const [originalUser, setOriginalUser] = useState({});
-  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [isEditingPersonal, setIsEditingPersonal] = useState<boolean>(false);
+  const [isEditingBusiness, setIsEditingBusiness] = useState<boolean>(false);
+  const [isEditingPassword, setIsEditingPassword] = useState<boolean>(false);
+  const [hasChanges, setHasChanges] = useState<boolean>(false);
+  const [personalError, setPersonalError] = useState<string>("");
+  const [personalSuccess, setPersonalSuccess] = useState<string>("");
+  const [businessError, setBusinessError] = useState<string>("");
+  const [businessSuccess, setBusinessSuccess] = useState<string>("");
+  const [passwordError, setPasswordError] = useState<string>("");
+  const [passwordSuccess, setPasswordSuccess] = useState<string>("");
+  const [originalUser, setOriginalUser] = useState<User>({} as User);
+  const [showLogoutDialog, setShowLogoutDialog] = useState<boolean>(false);
+
+  // Helper functions for safe DOM element access
+  const getElementValue = (id: string): string => {
+    const element = document.getElementById(id) as HTMLInputElement | HTMLSelectElement;
+    return element?.value || '';
+  };
+
+  const setElementValue = (id: string, value: string): void => {
+    const element = document.getElementById(id) as HTMLInputElement | HTMLSelectElement;
+    if (element) {
+      element.value = value;
+    }
+  };
 
   useEffect(() => {
-    const fetchUserDetails = async () => {
-      const userId = localStorage.getItem("id");
+    const fetchUserDetails = async (): Promise<void> => {
+      const userId: string | null = localStorage.getItem("id");
       if (!userId) {
         console.error("User ID not found in local storage");
         navigate("/main-menu");
@@ -33,7 +68,7 @@ const Profile = () => {
       }
 
       try {
-        const response = await axios.get(
+        const response = await axios.get<UserDetailsResponse>(
           `/api/database/get-user-details/${userId}`
         );
         const userData = response.data;
@@ -51,22 +86,24 @@ const Profile = () => {
     fetchUserDetails();
   }, [navigate]);
 
-  const handlePhotoChange = (event) => {
-    const file = event.target.files[0];
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setProfilePhoto(reader.result);
-        setHasChanges(true);
+        if (typeof reader.result === 'string') {
+          setProfilePhoto(reader.result);
+          setHasChanges(true);
+        }
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSaveChanges = async () => {
-    const userId = localStorage.getItem("id");
-    const access_token = localStorage.getItem("access_token");
-    const refresh_token = localStorage.getItem("refresh_token");
+  const handleSaveChanges = async (): Promise<void> => {
+    const userId: string | null = localStorage.getItem("id");
+    const access_token: string | null = localStorage.getItem("access_token");
+    const refresh_token: string | null = localStorage.getItem("refresh_token");
 
     if (!userId || !access_token || !refresh_token) {
       console.error("User ID or access token not found in local storage");
@@ -83,12 +120,12 @@ const Profile = () => {
             {
               id: userId,
               details: {
-                full_name: document.getElementById("fullName").value,
+                full_name: getElementValue("fullName"),
               },
             }
           );
 
-          const newEmail = document.getElementById("email").value;
+          const newEmail = getElementValue("email");
           let emailChanged = false;
           if (newEmail !== user.email) {
             const emailResponse = await fetch("/api/database/update-email", {
@@ -117,7 +154,7 @@ const Profile = () => {
               ? "Please check your inbox to confirm your new email address"
               : "Personal information updated successfully"
           );
-        } catch (error) {
+        } catch (error: any) {
           console.error("Error updating personal information:", error);
           setPersonalError(
             error.response?.data?.error ||
@@ -138,17 +175,16 @@ const Profile = () => {
             {
               id: userId,
               details: {
-                salon_name: document.getElementById("salonName").value,
-                business_address:
-                  document.getElementById("businessAddress").value,
-                postcode: document.getElementById("postcode").value,
-                state: document.getElementById("state").value,
-                country: document.getElementById("country").value,
+                salon_name: getElementValue("salonName"),
+                business_address: getElementValue("businessAddress"),
+                postcode: getElementValue("postcode"),
+                state: getElementValue("state"),
+                country: getElementValue("country"),
               },
             }
           );
           setBusinessSuccess("Business information updated successfully");
-        } catch (error) {
+        } catch (error: any) {
           console.error("Error updating business information:", error);
           setBusinessError(
             error.response?.data?.error ||
@@ -163,9 +199,8 @@ const Profile = () => {
       if (isEditingPassword) {
         setPasswordError("");
         setPasswordSuccess("");
-        const newPassword = document.getElementById("newPassword").value;
-        const confirmPassword =
-          document.getElementById("confirmPassword").value;
+        const newPassword = getElementValue("newPassword");
+        const confirmPassword = getElementValue("confirmPassword");
 
         if (newPassword !== confirmPassword) {
           setPasswordError("Passwords do not match");
@@ -186,7 +221,7 @@ const Profile = () => {
             }
           );
           setPasswordSuccess("Password updated successfully");
-        } catch (error) {
+        } catch (error: any) {
           console.error("Error updating password:", error);
           setPasswordError(
             error.response?.data?.error ||
@@ -205,27 +240,27 @@ const Profile = () => {
       // Update the user state with the new values
       setUser((prevUser) => ({
         ...prevUser,
-        fullName: document.getElementById("fullName").value,
-        email: document.getElementById("email").value,
+        full_name: getElementValue("fullName"),
+        email: getElementValue("email"),
         profilePhoto: profilePhoto,
-        salonName: document.getElementById("salonName").value,
-        businessAddress: document.getElementById("businessAddress").value,
-        postcode: document.getElementById("postcode").value,
-        state: document.getElementById("state").value,
-        country: document.getElementById("country").value,
+        salonName: getElementValue("salonName"),
+        business_address: getElementValue("businessAddress"),
+        postcode: getElementValue("postcode"),
+        state: getElementValue("state"),
+        country: getElementValue("country"),
       }));
 
       // Update the originalUser state with the new values
       setOriginalUser((prevUser) => ({
         ...prevUser,
-        fullName: document.getElementById("fullName").value,
-        email: document.getElementById("email").value,
+        full_name: getElementValue("fullName"),
+        email: getElementValue("email"),
         profilePhoto: profilePhoto,
-        salonName: document.getElementById("salonName").value,
-        businessAddress: document.getElementById("businessAddress").value,
-        postcode: document.getElementById("postcode").value,
-        state: document.getElementById("state").value,
-        country: document.getElementById("country").value,
+        salonName: getElementValue("salonName"),
+        business_address: getElementValue("businessAddress"),
+        postcode: getElementValue("postcode"),
+        state: getElementValue("state"),
+        country: getElementValue("country"),
       }));
 
       // Emit a custom event to notify that user details have changed
@@ -236,32 +271,31 @@ const Profile = () => {
     }
   };
 
-  const handleCancelPersonal = () => {
+  const handleCancelPersonal = (): void => {
     setIsEditingPersonal(false);
-    document.getElementById("fullName").value = originalUser.fullName;
-    document.getElementById("email").value = originalUser.email;
-    setProfilePhoto(originalUser.profilePhoto);
+    setElementValue("fullName", originalUser.full_name);
+    setElementValue("email", originalUser.email);
+    setProfilePhoto(originalUser.profilePhoto || "/images/profileplaceholder.png");
     setHasChanges(false);
   };
 
-  const handleCancelBusiness = () => {
+  const handleCancelBusiness = (): void => {
     setIsEditingBusiness(false);
-    document.getElementById("salonName").value = originalUser.salonName;
-    document.getElementById("businessAddress").value =
-      originalUser.businessAddress;
-    document.getElementById("postcode").value = originalUser.postcode;
-    document.getElementById("state").value = originalUser.state;
-    document.getElementById("country").value = originalUser.country;
+    setElementValue("salonName", originalUser.salonName);
+    setElementValue("businessAddress", originalUser.business_address);
+    setElementValue("postcode", originalUser.postcode);
+    setElementValue("state", originalUser.state);
+    setElementValue("country", originalUser.country);
     setHasChanges(false);
   };
 
-  const handleLogout = () => {
+  const handleLogout = (): void => {
     setShowLogoutDialog(true);
   };
 
-  const confirmLogout = async () => {
-    const access_token = localStorage.getItem("access_token");
-    const refresh_token = localStorage.getItem("refresh_token");
+  const confirmLogout = async (): Promise<void> => {
+    const access_token: string | null = localStorage.getItem("access_token");
+    const refresh_token: string | null = localStorage.getItem("refresh_token");
 
     if (!access_token || !refresh_token) {
       console.error("Access token or refresh token not found in local storage");
@@ -291,7 +325,7 @@ const Profile = () => {
     }
   };
 
-  const cancelLogout = () => {
+  const cancelLogout = (): void => {
     setShowLogoutDialog(false);
   };
 
@@ -324,7 +358,10 @@ const Profile = () => {
             src={profilePhoto}
             alt="Profile"
             style={profilePhotoStyle}
-            onClick={() => document.getElementById("photoInput").click()}
+            onClick={() => {
+              const photoInput = document.getElementById("photoInput") as HTMLInputElement;
+              photoInput?.click();
+            }}
           />
           <div style={{ marginLeft: "20px", flex: 1 }}>
             <div style={formGroupStyle}>
@@ -524,7 +561,7 @@ const Profile = () => {
   );
 };
 
-const titleStyle = {
+const titleStyle: React.CSSProperties = {
   fontFamily: "Inter, sans-serif",
   fontWeight: 600,
   fontSize: "18px",
@@ -532,7 +569,7 @@ const titleStyle = {
   marginBottom: "20px",
 };
 
-const sectionStyle = {
+const sectionStyle: React.CSSProperties = {
   backgroundColor: "#ffffff",
   border: "1px solid #efefef",
   borderRadius: "8px",
@@ -542,28 +579,28 @@ const sectionStyle = {
   boxSizing: "border-box",
 };
 
-const sectionHeaderStyle = {
+const sectionHeaderStyle: React.CSSProperties = {
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
   marginBottom: "20px",
 };
 
-const sectionTitleStyle = {
+const sectionTitleStyle: React.CSSProperties = {
   fontFamily: "Inter, sans-serif",
   fontWeight: 500,
   fontSize: "18px",
   color: "#222222",
 };
 
-const profilePhotoStyle = {
+const profilePhotoStyle: React.CSSProperties = {
   width: "80px",
   height: "80px",
   borderRadius: "50%",
   objectFit: "cover",
 };
 
-const nameStyle = {
+const nameStyle: React.CSSProperties = {
   fontFamily: "Inter, sans-serif",
   fontWeight: 600,
   fontSize: "18px",
@@ -571,14 +608,14 @@ const nameStyle = {
   margin: 0,
 };
 
-const roleStyle = {
+const roleStyle: React.CSSProperties = {
   fontFamily: "Inter, sans-serif",
   fontSize: "14px",
   color: "#5c5c5c",
   margin: "5px 0 0 0",
 };
 
-const changePhotoButtonStyle = {
+const changePhotoButtonStyle: React.CSSProperties = {
   backgroundColor: "#ffffff",
   color: "#222222",
   border: "0.6px solid #606060",
@@ -592,34 +629,34 @@ const changePhotoButtonStyle = {
   gap: "5px",
 };
 
-const formStyle = {
+const formStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: "10px", // Reduced from 20px
+  gap: "10px",
 };
 
-const formRowStyle = {
+const formRowStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "row",
   gap: "20px",
   flexWrap: "wrap",
 };
 
-const formGroupStyle = {
+const formGroupStyle: React.CSSProperties = {
   flex: "1 1 20px",
   display: "flex",
   flexDirection: "column",
   marginBottom: "10px",
 };
 
-const labelStyle = {
+const labelStyle: React.CSSProperties = {
   fontFamily: "Inter, sans-serif",
   fontSize: "14px",
   color: "#5c5c5c",
   marginBottom: "5px",
 };
 
-const inputStyle = {
+const inputStyle: React.CSSProperties = {
   padding: "10px",
   borderRadius: "8px",
   border: "1px solid #efefef",
@@ -627,7 +664,7 @@ const inputStyle = {
   fontFamily: "Inter, sans-serif",
 };
 
-const editButtonStyle = {
+const editButtonStyle: React.CSSProperties = {
   backgroundColor: "#ffffff",
   color: "#222222",
   border: "0.6px solid #606060",
@@ -641,7 +678,7 @@ const editButtonStyle = {
   gap: "5px",
 };
 
-const logoutButtonStyle = {
+const logoutButtonStyle: React.CSSProperties = {
   padding: "10px 20px",
   backgroundColor: "#f1f2f3",
   color: "#222222",
@@ -653,7 +690,7 @@ const logoutButtonStyle = {
   cursor: "pointer",
 };
 
-const saveButtonStyle = {
+const saveButtonStyle: React.CSSProperties = {
   padding: "10px 20px",
   backgroundColor: "#f564a9",
   color: "#ffffff",
@@ -665,20 +702,20 @@ const saveButtonStyle = {
   cursor: "pointer",
 };
 
-const errorMessageStyle = {
+const errorMessageStyle: React.CSSProperties = {
   color: "#ff0000",
   fontSize: "14px",
   marginTop: "10px",
 };
 
-const successMessageStyle = {
+const successMessageStyle: React.CSSProperties = {
   color: "#008000",
   fontSize: "14px",
   marginTop: "10px",
 };
 
-const dialogOverlayStyle = {
-  position: "absolute",
+const dialogOverlayStyle: React.CSSProperties = {
+  position: "fixed",
   top: 0,
   left: 0,
   right: 0,
@@ -691,7 +728,7 @@ const dialogOverlayStyle = {
   backdropFilter: "blur(5px)",
 };
 
-const dialogBoxStyle = {
+const dialogBoxStyle: React.CSSProperties = {
   backgroundColor: "#ffffff",
   padding: "24px",
   borderRadius: "12px",
@@ -701,25 +738,25 @@ const dialogBoxStyle = {
   textAlign: "center",
 };
 
-const dialogTitleStyle = {
+const dialogTitleStyle: React.CSSProperties = {
   fontSize: "18px",
   fontWeight: "600",
   marginBottom: "12px",
   color: "#333",
 };
 
-const dialogMessageStyle = {
+const dialogMessageStyle: React.CSSProperties = {
   fontSize: "14px",
   marginBottom: "24px",
   color: "#666",
 };
 
-const dialogButtonContainerStyle = {
+const dialogButtonContainerStyle: React.CSSProperties = {
   display: "flex",
   justifyContent: "space-between",
 };
 
-const dialogButtonBaseStyle = {
+const dialogButtonBaseStyle: React.CSSProperties = {
   padding: "10px 16px",
   borderRadius: "8px",
   fontSize: "14px",
@@ -730,13 +767,13 @@ const dialogButtonBaseStyle = {
   width: "48%",
 };
 
-const dialogCancelButtonStyle = {
+const dialogCancelButtonStyle: React.CSSProperties = {
   ...dialogButtonBaseStyle,
   backgroundColor: "#f0f0f0",
   color: "#333",
 };
 
-const dialogConfirmButtonStyle = {
+const dialogConfirmButtonStyle: React.CSSProperties = {
   ...dialogButtonBaseStyle,
   backgroundColor: "#ff4d4f",
   color: "#fff",

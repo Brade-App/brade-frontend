@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { FormInputProps } from "./types";
-import SelectInput from "./SelectInput.tsx";
-import PasswordInput from "./PasswordInput.tsx";
-import TextInput from "./TextInput.tsx";
+import SelectInput from "./SelectInput";
+import PasswordInput from "./PasswordInput";
+import TextInput from "./TextInput";
 
 const FormInput: React.FC<FormInputProps> = ({
   label,

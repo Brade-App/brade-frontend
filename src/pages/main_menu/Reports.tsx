@@ -3,27 +3,73 @@ import axios from "axios";
 import BradeBot from "../../components/BradeBot";
 import jsPDF from "jspdf";
 
-const Reports = () => {
-  const [activeTab, setActiveTab] = useState("sales");
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-  const [userDetails, setUserDetails] = useState({
+interface UserDetails {
+  businessAddress: string;
+  city: string;
+  state: string;
+  postcode: string;
+  country: string;
+}
+
+interface Expense {
+  description: string;
+  amount: number;
+  month: string;
+}
+
+interface Sale {
+  description: string;
+  amount: number;
+  subtext?: string;
+  month: string;
+}
+
+interface UserDetailsResponse {
+  business_address: string;
+  country: string;
+  state: string;
+  postcode: string;
+}
+
+interface ExpensesResponse {
+  expenses: Expense[];
+}
+
+interface SalesResponse {
+  sales: Sale[];
+}
+
+interface TableRow {
+  description: string;
+  amount: string;
+  subtext?: string;
+  isHeader?: boolean;
+  isTotal?: boolean;
+  isNetIncome?: boolean;
+}
+
+const Reports: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<string>("sales");
+  const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth);
+  const [userDetails, setUserDetails] = useState<UserDetails>({
     businessAddress: "",
     city: "",
     state: "",
     postcode: "",
+    country: "",
   });
-  const [allExpenses, setAllExpenses] = useState([]);
-  const [allSales, setAllSales] = useState([]);
+  const [allExpenses, setAllExpenses] = useState<Expense[]>([]);
+  const [allSales, setAllSales] = useState<Sale[]>([]);
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
+    const handleResize = (): void => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const isMobile = windowWidth <= 1024;
+  const isMobile: boolean = windowWidth <= 1024;
 
-  const tabStyle = (isActive) => ({
+  const tabStyle = (isActive: boolean): React.CSSProperties => ({
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
@@ -41,7 +87,7 @@ const Reports = () => {
     marginRight: "10px",
   });
 
-  const actionButtonStyle = {
+  const actionButtonStyle: React.CSSProperties = {
     padding: "8px 12px",
     backgroundColor: "#f1f2f3",
     color: "#222222",
@@ -56,7 +102,7 @@ const Reports = () => {
     marginBottom: "10px",
   };
 
-  const monthTitleStyle = {
+  const monthTitleStyle: React.CSSProperties = {
     fontFamily: "Inter, sans-serif",
     fontWeight: 500,
     fontSize: "14px",
@@ -65,11 +111,11 @@ const Reports = () => {
     marginBottom: "10px",
   };
 
-  const handleTabClick = (tabName) => {
+  const handleTabClick = (tabName: string): void => {
     setActiveTab(tabName);
   };
 
-  const generatePDF = async (month, activeTab) => {
+  const generatePDF = async (month: number, activeTab: string): Promise<void> => {
     const monthDate = new Date(currentYear, month - 1, 1);
     const monthName = monthDate.toLocaleString("default", { month: "long" });
 
@@ -93,7 +139,7 @@ const Reports = () => {
     }
   };
 
-  const downloadCSV = async (month, activeTab) => {
+  const downloadCSV = async (month: number, activeTab: string): Promise<void> => {
     const monthDate = new Date(currentYear, month - 1, 1);
     const monthName = monthDate.toLocaleString("default", { month: "long" });
     const yearString = monthDate.getFullYear().toString();
@@ -108,7 +154,7 @@ const Reports = () => {
     }
   };
 
-  const months = [
+  const months: string[] = [
     "January",
     "February",
     "March",
@@ -127,10 +173,10 @@ const Reports = () => {
   const currentMonth = currentDate.getMonth() + 1;
   const currentYear = currentDate.getFullYear();
 
-  const fetchMonthlyExpenses = async (month, year) => {
+  const fetchMonthlyExpenses = async (month: number, year: number): Promise<Expense[]> => {
     try {
-      const userId = localStorage.getItem("id");
-      const response = await axios.post(
+      const userId: string | null = localStorage.getItem("id");
+      const response = await axios.post<ExpensesResponse>(
         `/api/database/get-expenses-for-month/${userId}`,
         {
           month: month,
@@ -144,10 +190,10 @@ const Reports = () => {
     }
   };
 
-  const fetchMonthlySales = async (month, year) => {
+  const fetchMonthlySales = async (month: number, year: number): Promise<Sale[]> => {
     try {
-      const userId = localStorage.getItem("id");
-      const response = await axios.post(
+      const userId: string | null = localStorage.getItem("id");
+      const response = await axios.post<SalesResponse>(
         `/api/database/get-sales-for-month/${userId}`,
         {
           month: month,
@@ -161,14 +207,14 @@ const Reports = () => {
     }
   };
 
-  const fetchUserDetails = async () => {
+  const fetchUserDetails = async (): Promise<void> => {
     try {
-      const userId = localStorage.getItem("id");
+      const userId: string | null = localStorage.getItem("id");
       if (!userId) {
         console.error("User ID not found in local storage");
         return;
       }
-      const response = await axios.get(
+      const response = await axios.get<UserDetailsResponse>(
         `/api/database/get-user-details/${userId}`
       );
       setUserDetails({
@@ -176,16 +222,17 @@ const Reports = () => {
         country: response.data.country,
         state: response.data.state,
         postcode: response.data.postcode,
+        city: "", // Add default value for city
       });
     } catch (error) {
       console.error("Error fetching user details:", error);
     }
   };
 
-  const fetchAllExpenses = async () => {
+  const fetchAllExpenses = async (): Promise<void> => {
     try {
-      const userId = localStorage.getItem("id");
-      const response = await axios.get(
+      const userId: string | null = localStorage.getItem("id");
+      const response = await axios.get<ExpensesResponse>(
         `/api/database/get-all-expenses/${userId}`
       );
       setAllExpenses(response.data.expenses);
@@ -195,10 +242,10 @@ const Reports = () => {
     }
   };
 
-  const fetchAllSales = async () => {
+  const fetchAllSales = async (): Promise<void> => {
     try {
-      const userId = localStorage.getItem("id");
-      const response = await axios.get(`/api/database/get-all-sales/${userId}`);
+      const userId: string | null = localStorage.getItem("id");
+      const response = await axios.get<SalesResponse>(`/api/database/get-all-sales/${userId}`);
       setAllSales(response.data.sales);
     } catch (error) {
       console.error("Error fetching all sales:", error);
@@ -267,9 +314,6 @@ const Reports = () => {
             padding: "10px",
             scrollbarWidth: "none", // For Firefox
             msOverflowStyle: "none", // For Internet Explorer and Edge
-            "&::-webkit-scrollbar": {
-              display: "none", // For Chrome, Safari, and Opera
-            },
           }}
         >
           {months
@@ -304,6 +348,11 @@ const Reports = () => {
         <BradeBot
           expenses={allExpenses}
           revenues={allSales}
+          financialGoals={{
+            marginGoal: 8,
+            revenueTarget: 6000,
+            retentionRate: 15,
+          }}
           report={true}
           isMobile={isMobile}
         />
@@ -313,16 +362,16 @@ const Reports = () => {
 };
 
 const generatePDFContent = (
-  month,
-  streetAddress,
-  city,
-  state,
-  postalCode,
-  activeTab,
-  monthlyExpenses,
-  monthlySales,
-  isMobile
-) => {
+  month: string,
+  streetAddress: string,
+  city: string,
+  state: string,
+  postalCode: string,
+  activeTab: string,
+  monthlyExpenses: Expense[],
+  monthlySales: Sale[],
+  isMobile: boolean
+): void => {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -332,16 +381,15 @@ const generatePDFContent = (
   const maxY = pageHeight - footerHeight - pageMargin;
 
   const addInitialPageContent = (
-    doc,
-    pageWidth,
-    month,
-    streetAddress,
-    city,
-    state,
-    postalCode,
-    activeTab,
-    monthlyExpenses
-  ) => {
+    doc: jsPDF,
+    pageWidth: number,
+    month: string,
+    streetAddress: string,
+    city: string,
+    state: string,
+    postalCode: string,
+    activeTab: string
+  ): void => {
     // Add dark header
     doc.setFillColor(34, 34, 34);
     doc.rect(0, 0, pageWidth, 40, "F");
@@ -350,14 +398,9 @@ const generatePDFContent = (
     doc.addImage("/images/logowhite.png", "PNG", 15, 10, 30, 7);
 
     // Add company information in white text
-
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(8);
     doc.text("Email: hello@bradehq.com", 15, 23);
-    /*
-    doc.text("Phone: +1 234 567 8900", 15, 28);
-    doc.text("123 Business Street, City, Country", 15, 33);
-    */
 
     // Add title aligned to the right
     doc.setFontSize(40);
@@ -387,7 +430,7 @@ const generatePDFContent = (
   };
 
   // Function to add a new page
-  const addNewPage = () => {
+  const addNewPage = (): number => {
     doc.addPage();
     addFooter(doc, pageWidth, pageHeight, footerHeight);
     return 40; // Return a new starting y-position for content on the new page
@@ -557,7 +600,11 @@ const generatePDFContent = (
   }
 };
 
-const getDataForActiveTab = (activeTab, monthlyExpenses, monthlySales) => {
+const getDataForActiveTab = (
+  activeTab: string,
+  monthlyExpenses: Expense[],
+  monthlySales: Sale[]
+): TableRow[] => {
   if (activeTab === "expense") {
     return monthlyExpenses.map((expense) => ({
       description: expense.description,
@@ -616,12 +663,12 @@ const getDataForActiveTab = (activeTab, monthlyExpenses, monthlySales) => {
 };
 
 const generateCSVContent = (
-  month,
-  year,
-  activeTab,
-  monthlyExpenses,
-  monthlySales
-) => {
+  month: string,
+  year: string,
+  activeTab: string,
+  monthlyExpenses: Expense[],
+  monthlySales: Sale[]
+): void => {
   const data = getDataForActiveTab(activeTab, monthlyExpenses, monthlySales);
 
   // Convert data to CSV string
@@ -654,7 +701,7 @@ const generateCSVContent = (
   }
 };
 
-const addFooter = (doc, pageWidth, pageHeight, footerHeight) => {
+const addFooter = (doc: jsPDF, pageWidth: number, pageHeight: number, footerHeight: number): void => {
   const footerY = pageHeight - footerHeight;
   const curveHeight = 10;
 

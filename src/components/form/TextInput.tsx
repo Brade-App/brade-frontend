@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { TextInputProps, commonStyles } from "./types.ts";
+import { TextInputProps, commonStyles } from "./types";
 
 const TextInput: React.FC<TextInputProps> = ({
   id,

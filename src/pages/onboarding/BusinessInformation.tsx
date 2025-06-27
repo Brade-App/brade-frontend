@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import FormInput from "../../components/form/FormInput.tsx";
+import FormInput from "../../components/form/FormInput";
 import axios from "axios";
-import LoadingPage from "../../components/LoadingPage.jsx";
+import LoadingPage from "../../components/LoadingPage";
 
 const BusinessInformation: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);

@@ -1,32 +1,38 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, FormEvent, ChangeEvent } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { HiOutlineArrowLeft } from "react-icons/hi";
 
-const PasswordReset = () => {
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-  const [error, setError] = useState("");
+interface LocationState {
+  email?: string;
+}
+
+const PasswordReset: React.FC = () => {
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [error, setError] = useState<string>("");
   const navigate = useNavigate();
   const location = useLocation();
-  const { email } = location.state || {};
-  const inputRefs = useRef([]);
+  const { email } = (location.state as LocationState) || {};
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    inputRefs.current[0].focus();
+    if (inputRefs.current[0]) {
+      inputRefs.current[0].focus();
+    }
   }, []);
 
-  const handleChange = (element, index) => {
-    if (isNaN(element.value)) return false;
+  const handleChange = (element: HTMLInputElement, index: number): void => {
+    if (isNaN(Number(element.value))) return;
 
     setOtp([...otp.map((d, idx) => (idx === index ? element.value : d))]);
 
     if (element.value !== "") {
-      if (index < 5) {
-        inputRefs.current[index + 1].focus();
+      if (index < 5 && inputRefs.current[index + 1]) {
+        inputRefs.current[index + 1]?.focus();
       }
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setError("");
 
@@ -47,7 +53,7 @@ const PasswordReset = () => {
     }
   };
 
-  const handleResendCode = () => {
+  const handleResendCode = (): void => {
     // Implement resend code logic here
     console.log("Resend code for:", email);
   };
@@ -106,10 +112,12 @@ const PasswordReset = () => {
                 <input
                   key={index}
                   type="text"
-                  maxLength="1"
-                  ref={(el) => (inputRefs.current[index] = el)}
+                  maxLength={1}
+                  ref={(el) => {
+                    inputRefs.current[index] = el;
+                  }}
                   value={data}
-                  onChange={(e) => handleChange(e.target, index)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => handleChange(e.target, index)}
                   style={{
                     width: "40px",
                     height: "40px",

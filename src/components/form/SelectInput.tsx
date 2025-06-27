@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
-import { SelectInputProps, commonStyles } from "./types.ts";
+import { SelectInputProps, commonStyles } from "./types";
 
 const SelectInput: React.FC<SelectInputProps> = ({
   id,
