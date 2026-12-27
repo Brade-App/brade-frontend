@@ -28,6 +28,7 @@ const SumUpRedirect: React.FC = () => {
             {
               id: localStorage.getItem("id"),
               code: code,
+              redirect_uri: `${window.location.origin}/sumup-redirect`,
             }
           );
           const message: PostMessage = { type: "SUMUP_CONNECT_SUCCESS" };

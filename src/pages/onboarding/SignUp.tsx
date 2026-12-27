@@ -84,7 +84,7 @@ const SignUp: React.FC = () => {
       const response = await axios.post("/api/signup_user", {
         email: email,
         password: password,
-        options: { data: { full_name: fullName } },
+        full_name: fullName,
       });
       localStorage.setItem("id", response.data.id);
       localStorage.setItem("fullName", fullName);

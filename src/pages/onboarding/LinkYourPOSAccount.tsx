@@ -225,7 +225,7 @@ const LinkYourPOSAccount: React.FC<LinkYourPOSAccountProps> = ({
             {selectedPOS === "sumup"
               ? "SumUp"
               : selectedPOS === "gocardless"
-              ? "business bank account"
+              ? "business bank"
               : `${
                   selectedPOS.charAt(0).toUpperCase() + selectedPOS.slice(1)
                 }`}{" "}

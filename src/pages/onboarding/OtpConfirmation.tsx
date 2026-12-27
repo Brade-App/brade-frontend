@@ -116,7 +116,7 @@ const OtpConfirmation: React.FC = () => {
             color: "#222222",
           }}
         >
-          OTP confimation
+          OTP confirmation
         </h2>
         <p
           style={{
