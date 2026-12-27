@@ -76,7 +76,7 @@ const LinkYourPOSAccount: React.FC<LinkYourPOSAccountProps> = ({
         sumUpAuthUrl.searchParams.append("response_type", "code");
         sumUpAuthUrl.searchParams.append(
           "client_id",
-          "cc_classic_OWLXSjVhAQv5Gs1Ro7g1RkJ9EXr4X"
+          "cc_classic_UV95GZ8Gc2oawuX3HOlw7ELd4mhCr"
         );
         sumUpAuthUrl.searchParams.append(
           "redirect_uri",
