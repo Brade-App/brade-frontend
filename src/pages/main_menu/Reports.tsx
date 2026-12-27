@@ -320,12 +320,10 @@ const Reports: React.FC = () => {
             .slice(0, currentMonth)
             .reverse()
             .map((month, index) => {
-              const monthDate = new Date(currentYear, currentMonth - index, 1);
-              const monthYear = monthDate.getFullYear();
               return (
                 <div key={month}>
                   <h2 style={monthTitleStyle}>
-                    {month} {monthYear}
+                    {month} {currentYear}
                   </h2>
                   <button
                     style={actionButtonStyle}
